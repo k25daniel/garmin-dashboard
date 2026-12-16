@@ -4,6 +4,7 @@ const FIREBASE_LOOKUP_URL = "https://identitytoolkit.googleapis.com/v1/accounts:
 
 const KV_TOKEN_KEY = "garmin_bearer_token";
 const TOKEN_TTL_SECONDS = 23 * 60 * 60; // 23 horas
+const WIDGET_CACHE_TTL_SECONDS = 10 * 60; // 10 minutos para widgets iOS
 
 export default {
   async fetch(request, env) {
@@ -24,6 +25,102 @@ export default {
     }
 
     try {
+      // Endpoint liviano para Widget iOS (Scriptable / Shortcuts) autenticado con WIDGET_TOKEN
+      if (url.pathname === "/api/garmin/widget") {
+        const authHeader = request.headers.get("Authorization") || "";
+        const bearerMatch = authHeader.match(/^Bearer\s+(.+)$/i);
+        const providedToken = bearerMatch
+          ? bearerMatch[1].trim()
+          : (url.searchParams.get("token") || "").trim();
+
+        if (!env.WIDGET_TOKEN) {
+          return jsonResponse(
+            { error: "Falta configurar el secreto WIDGET_TOKEN en el Worker" },
+            500,
+            corsHeaders
+          );
+        }
+
+        if (!providedToken || !timingSafeEqual(providedToken, env.WIDGET_TOKEN)) {
+          return jsonResponse({ error: "Token de widget inválido" }, 401, corsHeaders);
+        }
+
+        const requestedDate = url.searchParams.get("date");
+        const endDate = isValidIsoDate(requestedDate)
+          ? requestedDate
+          : formatIsoDate(new Date());
+        const startDate = shiftIsoDate(endDate, -6);
+        const forceFresh = url.searchParams.get("fresh") === "1";
+        const cacheKey = `widget_cache_${endDate}`;
+
+        if (!forceFresh && env.GARMIN_KV) {
+          const cached = await env.GARMIN_KV.get(cacheKey);
+          if (cached) {
+            return new Response(cached, {
+              status: 200,
+              headers: {
+                "Content-Type": "application/json; charset=utf-8",
+                "Cache-Control": "no-store",
+                "X-Widget-Cache": "HIT",
+                ...corsHeaders,
+              },
+            });
+          }
+        }
+
+        let garminToken = await getGarminBearerToken(env, false);
+        let results = await fetchAllGarminMetrics(garminToken, startDate, endDate);
+        if (results.hadUnauthorized) {
+          garminToken = await getGarminBearerToken(env, true);
+          results = await fetchAllGarminMetrics(garminToken, startDate, endDate);
+        }
+
+        const full = buildDashboardSnapshot({
+          endDate,
+          startDate,
+          activitiesRaw: results.activities.data,
+          sleepRaw: results.sleep.data,
+          hrvRaw: results.hrv.data,
+          stepsRaw: results.steps.data,
+          errors: results.errors,
+        });
+
+        const validSleep7d = (full.sleepDaily || []).filter((n) => (n.totalSeconds || 0) > 0);
+        const sleepAvg7dSec = validSleep7d.length
+          ? Math.round(
+              validSleep7d.reduce((acc, n) => acc + n.totalSeconds, 0) / validSleep7d.length
+            )
+          : null;
+
+        const widgetPayload = {
+          date: full.date,
+          syncedAt: full.syncedAt,
+          hrv: full.hrv,
+          sleep: full.sleep,
+          sleepAvg7dSec,
+          stepsToday: full.stepsToday,
+          workouts7d: full.workouts7d,
+          errors: full.errors,
+        };
+
+        const serialized = JSON.stringify(widgetPayload);
+        if (env.GARMIN_KV && !full.errors) {
+          await env.GARMIN_KV.put(cacheKey, serialized, {
+            expirationTtl: WIDGET_CACHE_TTL_SECONDS,
+          });
+        }
+
+        return new Response(serialized, {
+          status: 200,
+          headers: {
+            "Content-Type": "application/json; charset=utf-8",
+            "Cache-Control": "no-store",
+            "X-Widget-Cache": "MISS",
+            ...corsHeaders,
+          },
+        });
+      }
+
       // 1. Validar el Bearer token de Firebase contra identitytoolkit.googleapis.com
       const authHeader = request.headers.get("Authorization") || "";
       const match = authHeader.match(/^Bearer\s+(.+)$/i);
@@ -514,4 +611,16 @@ function createHttpError(status, message, details) {
   err.status = status;
   if (details) err.details = details;
   return err;
+}
+
+function timingSafeEqual(a, b) {
+  const enc = new TextEncoder();
+  const bufA = enc.encode(String(a || ""));
+  const bufB = enc.encode(String(b || ""));
+  if (bufA.length !== bufB.length) return false;
+  let diff = 0;
+  for (let i = 0; i < bufA.length; i++) {
+    diff |= bufA[i] ^ bufB[i];
+  }
+  return diff === 0;
 }
