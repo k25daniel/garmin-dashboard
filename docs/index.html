@@ -76,7 +76,7 @@
       .app-shell {
         max-width: 540px;
         margin: 0 auto;
-        padding: 16px 16px 36px;
+        padding: 16px 16px calc(92px + env(safe-area-inset-bottom));
       }
 
       .hidden {
@@ -723,7 +723,7 @@
       .toast {
         position: fixed;
         left: 50%;
-        bottom: calc(20px + env(safe-area-inset-bottom));
+        bottom: calc(82px + env(safe-area-inset-bottom));
         transform: translateX(-50%) translateY(16px);
         background: #1e293b;
         color: var(--text);
@@ -744,6 +744,448 @@
       .toast.show {
         opacity: 1;
         transform: translateX(-50%) translateY(0);
+      }
+
+      /* Bottom Tab Navigation */
+      .bottom-nav {
+        position: fixed;
+        left: 50%;
+        bottom: calc(12px + env(safe-area-inset-bottom));
+        transform: translateX(-50%);
+        width: calc(100% - 32px);
+        max-width: 508px;
+        background: rgba(15, 23, 42, 0.88);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border: 1px solid var(--border-strong);
+        border-radius: 20px;
+        padding: 6px;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px;
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+        z-index: 40;
+      }
+
+      .nav-tab {
+        appearance: none;
+        border: none;
+        background: transparent;
+        color: var(--text-muted);
+        border-radius: 14px;
+        padding: 10px 12px;
+        font: inherit;
+        font-size: 0.82rem;
+        font-weight: 650;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        cursor: pointer;
+        transition: background-color 0.18s ease, color 0.18s ease;
+      }
+
+      .nav-tab.active {
+        background: rgba(56, 189, 248, 0.15);
+        color: #e0f2fe;
+        box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.28);
+      }
+
+      .nav-tab.active.tab-sleep {
+        background: rgba(129, 140, 248, 0.18);
+        color: #e0e7ff;
+        box-shadow: inset 0 0 0 1px rgba(129, 140, 248, 0.32);
+      }
+
+      .card-clickable {
+        cursor: pointer;
+        transition: border-color 0.18s ease, transform 0.14s ease;
+      }
+
+      .card-clickable:active {
+        transform: scale(0.99);
+      }
+
+      .card-link-hint {
+        margin-top: 12px;
+        padding-top: 10px;
+        border-top: 1px solid rgba(148, 163, 184, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: #a5b4fc;
+      }
+
+      /* Dedicated Sleep Page */
+      .sleep-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .sleep-page-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .sleep-page-title {
+        font-size: 1.12rem;
+        font-weight: 750;
+        letter-spacing: -0.02em;
+      }
+
+      .range-toggle {
+        display: inline-flex;
+        background: rgba(15, 23, 42, 0.85);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 3px;
+        gap: 2px;
+      }
+
+      .range-btn {
+        appearance: none;
+        border: none;
+        background: transparent;
+        color: var(--text-muted);
+        font: inherit;
+        font-size: 0.75rem;
+        font-weight: 650;
+        padding: 5px 10px;
+        border-radius: 9px;
+        cursor: pointer;
+      }
+
+      .range-btn.active {
+        background: rgba(129, 140, 248, 0.24);
+        color: #e0e7ff;
+      }
+
+      .sleep-kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        margin-top: 14px;
+      }
+
+      .sleep-kpi-box {
+        background: rgba(255, 255, 255, 0.028);
+        border: 1px solid rgba(148, 163, 184, 0.09);
+        border-radius: 12px;
+        padding: 10px 11px;
+      }
+
+      .sleep-kpi-label {
+        font-size: 0.69rem;
+        color: var(--text-muted);
+      }
+
+      .sleep-kpi-val {
+        font-size: 0.98rem;
+        font-weight: 700;
+        margin-top: 2px;
+      }
+
+      .sleep-kpi-sub {
+        font-size: 0.68rem;
+        color: var(--text-dim);
+        margin-top: 2px;
+      }
+
+      /* Sleep History Stacked Chart */
+      .sleep-chart-wrap {
+        position: relative;
+        height: 158px;
+        margin-top: 10px;
+        padding-top: 14px;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .sleep-goal-line {
+        position: absolute;
+        left: 0;
+        right: 0;
+        border-top: 1px dashed rgba(52, 211, 153, 0.45);
+        pointer-events: none;
+        z-index: 2;
+      }
+
+      .sleep-goal-tag {
+        position: absolute;
+        right: 0;
+        top: -16px;
+        font-size: 0.64rem;
+        font-weight: 650;
+        color: var(--green);
+        background: rgba(9, 13, 22, 0.85);
+        padding: 1px 5px;
+        border-radius: 6px;
+      }
+
+      .sleep-chart-bars {
+        flex: 1;
+        display: flex;
+        align-items: stretch;
+        gap: 4px;
+        overflow-x: auto;
+        padding-bottom: 2px;
+      }
+
+      .sleep-bar-col {
+        flex: 1;
+        min-width: 14px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 5px;
+        cursor: pointer;
+        border-radius: 8px;
+        padding: 2px 1px;
+      }
+
+      .sleep-bar-col.selected {
+        background: rgba(129, 140, 248, 0.14);
+      }
+
+      .sleep-bar-track {
+        flex: 1;
+        width: 100%;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+      }
+
+      .sleep-bar-stack {
+        width: 100%;
+        max-width: 24px;
+        border-radius: 6px 6px 3px 3px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column-reverse;
+        background: rgba(148, 163, 184, 0.16);
+        transition: height 0.25s ease;
+      }
+
+      .sleep-bar-col.selected .sleep-bar-stack {
+        box-shadow: 0 0 0 1.5px #e0e7ff;
+      }
+
+      .sleep-bar-lbl {
+        font-size: 0.62rem;
+        color: var(--text-dim);
+        white-space: nowrap;
+      }
+
+      .sleep-bar-col.selected .sleep-bar-lbl {
+        color: #e0e7ff;
+        font-weight: 700;
+      }
+
+      .selected-night-box {
+        margin-top: 12px;
+        padding: 11px 12px;
+        border-radius: 13px;
+        background: rgba(129, 140, 248, 0.08);
+        border: 1px solid rgba(129, 140, 248, 0.22);
+      }
+
+      .selected-night-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 6px;
+      }
+
+      .selected-night-date {
+        font-size: 0.82rem;
+        font-weight: 700;
+      }
+
+      .selected-night-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        font-size: 0.74rem;
+        color: #cbd5e1;
+      }
+
+      /* Sleep Architecture rows */
+      .arch-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .arch-row {
+        background: rgba(255, 255, 255, 0.025);
+        border: 1px solid rgba(148, 163, 184, 0.08);
+        border-radius: 12px;
+        padding: 10px 12px;
+      }
+
+      .arch-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 6px;
+      }
+
+      .arch-name {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 0.82rem;
+        font-weight: 650;
+      }
+
+      .arch-nums {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+      }
+
+      .arch-track {
+        height: 6px;
+        border-radius: 999px;
+        background: rgba(148, 163, 184, 0.14);
+        overflow: hidden;
+      }
+
+      .arch-fill {
+        height: 100%;
+        border-radius: 999px;
+      }
+
+      .arch-foot {
+        margin-top: 5px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.7rem;
+        color: var(--text-dim);
+      }
+
+      /* Recommendations */
+      .recs-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .rec-item {
+        border-radius: 14px;
+        padding: 13px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(148, 163, 184, 0.11);
+      }
+
+      .rec-item.rec-high {
+        border-color: rgba(251, 113, 133, 0.28);
+        background: rgba(251, 113, 133, 0.06);
+      }
+
+      .rec-item.rec-medium {
+        border-color: rgba(251, 191, 36, 0.25);
+        background: rgba(251, 191, 36, 0.05);
+      }
+
+      .rec-item.rec-good {
+        border-color: rgba(52, 211, 153, 0.25);
+        background: rgba(52, 211, 153, 0.05);
+      }
+
+      .rec-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 6px;
+      }
+
+      .rec-title {
+        font-size: 0.9rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+
+      .rec-desc {
+        font-size: 0.8rem;
+        color: #cbd5e1;
+        line-height: 1.45;
+      }
+
+      .rec-action {
+        margin-top: 8px;
+        padding-top: 8px;
+        border-top: 1px solid rgba(148, 163, 184, 0.1);
+        font-size: 0.77rem;
+        color: #e0f2fe;
+      }
+
+      /* Night-by-night history */
+      .nights-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .night-row {
+        padding: 11px 12px;
+        border-radius: 13px;
+        background: rgba(255, 255, 255, 0.025);
+        border: 1px solid rgba(148, 163, 184, 0.09);
+        cursor: pointer;
+      }
+
+      .night-row.selected {
+        border-color: rgba(129, 140, 248, 0.45);
+        background: rgba(129, 140, 248, 0.09);
+      }
+
+      .night-row-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .night-row-date {
+        font-size: 0.84rem;
+        font-weight: 650;
+      }
+
+      .night-row-dur {
+        font-size: 0.94rem;
+        font-weight: 750;
+      }
+
+      .night-row-sub {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-top: 4px;
+        font-size: 0.73rem;
+        color: var(--text-muted);
+      }
+
+      .night-mini-bar {
+        display: flex;
+        height: 6px;
+        width: 100%;
+        border-radius: 999px;
+        overflow: hidden;
+        background: rgba(148, 163, 184, 0.14);
+        margin-top: 8px;
+        gap: 1.5px;
       }
 
       @media (max-width: 380px) {
@@ -878,7 +1320,8 @@
 
         <div id="statusBanner" class="banner hidden"></div>
 
-        <div class="metrics-grid">
+        <!-- PÁGINA 1: RESUMEN -->
+        <div id="overviewPage" class="metrics-grid">
           <!-- 1. HRV Nocturno -->
           <article class="card">
             <div class="card-header">
@@ -913,7 +1356,7 @@
           </article>
 
           <!-- 3. Último sueño -->
-          <article class="card card-full">
+          <article id="overviewSleepCard" class="card card-full card-clickable" role="button" tabindex="0">
             <div class="card-header">
               <div class="card-title">
                 <span class="card-dot" style="background: var(--indigo)"></span>
@@ -956,6 +1399,10 @@
                 </div>
                 <div id="sleepAwakeVal" class="legend-val">—</div>
               </div>
+            </div>
+            <div class="card-link-hint">
+              <span>Ver historial, tendencias y recomendaciones de sueño</span>
+              <span>→</span>
             </div>
           </article>
 
@@ -1004,8 +1451,142 @@
             </div>
           </article>
         </div>
+
+        <!-- PÁGINA 2: SUEÑO DEDICADA -->
+        <div id="sleepPage" class="sleep-stack hidden">
+          <div class="sleep-page-header">
+            <h2 class="sleep-page-title">Análisis de Sueño</h2>
+            <div class="range-toggle" role="tablist" aria-label="Periodo de sueño">
+              <button class="range-btn active" data-sleep-days="7" type="button">7d</button>
+              <button class="range-btn" data-sleep-days="14" type="button">14d</button>
+              <button class="range-btn" data-sleep-days="28" type="button">28d</button>
+            </div>
+          </div>
+
+          <div id="sleepSyncHint" class="banner banner-info hidden">
+            Pulsa <strong>Sincronizar</strong> para descargar hasta 28 días de historial de sueño y horarios detallados desde Garmin.
+          </div>
+
+          <!-- Resumen del periodo -->
+          <article class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <span class="card-dot" style="background: var(--indigo)"></span>
+                Promedio del periodo
+              </div>
+              <span id="sleepAvgScoreBadge" class="badge badge-indigo tnum">Score —</span>
+            </div>
+            <div class="sleep-top">
+              <div id="sleepAvgDuration" class="big-value tnum">—</div>
+              <div id="sleepNightsCount" class="sub-line tnum">0 noches</div>
+            </div>
+            <div id="sleepDebtLine" class="sub-line tnum">Meta recomendada: 7h 30m / noche</div>
+
+            <div class="sleep-kpi-grid tnum">
+              <div class="sleep-kpi-box">
+                <div class="sleep-kpi-label">Deuda / balance (7d)</div>
+                <div id="sleepDebtVal" class="sleep-kpi-val">—</div>
+                <div id="sleepDebtSub" class="sleep-kpi-sub">vs 7h 30m diarios</div>
+              </div>
+              <div class="sleep-kpi-box">
+                <div class="sleep-kpi-label">Regularidad</div>
+                <div id="sleepRegularityVal" class="sleep-kpi-val">—</div>
+                <div id="sleepRegularitySub" class="sleep-kpi-sub">Consistencia horaria</div>
+              </div>
+              <div class="sleep-kpi-box">
+                <div class="sleep-kpi-label">Horario habitual</div>
+                <div id="sleepScheduleVal" class="sleep-kpi-val">—</div>
+                <div class="sleep-kpi-sub">Dormir → Despertar</div>
+              </div>
+              <div class="sleep-kpi-box">
+                <div class="sleep-kpi-label">Biometría nocturna</div>
+                <div id="sleepBioVal" class="sleep-kpi-val">—</div>
+                <div id="sleepBioSub" class="sleep-kpi-sub">FC media · Respiración</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Evolución del sueño -->
+          <article class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <span class="card-dot" style="background: var(--purple)"></span>
+                Evolución nocturna
+              </div>
+              <span class="sub-line" style="margin: 0">Toca una barra</span>
+            </div>
+            <div class="sleep-chart-wrap">
+              <div id="sleepGoalLine" class="sleep-goal-line" style="top: 25%">
+                <span class="sleep-goal-tag tnum">Meta 7h 30m</span>
+              </div>
+              <div id="sleepHistoryChart" class="sleep-chart-bars"></div>
+            </div>
+            <div id="selectedNightBox" class="selected-night-box hidden"></div>
+          </article>
+
+          <!-- Recomendaciones personalizadas -->
+          <article class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <span class="card-dot" style="background: var(--green)"></span>
+                Recomendaciones para ti
+              </div>
+              <span id="recsCountBadge" class="badge badge-green tnum">0</span>
+            </div>
+            <div id="sleepRecsList" class="recs-list">
+              <div class="empty-state">
+                Sincroniza tus datos para generar recomendaciones basadas en tu sueño y HRV.
+              </div>
+            </div>
+          </article>
+
+          <!-- Arquitectura del sueño -->
+          <article class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <span class="card-dot" style="background: var(--cyan)"></span>
+                Arquitectura del sueño
+              </div>
+              <span class="sub-line" style="margin: 0">Promedio vs ideal</span>
+            </div>
+            <div id="sleepArchList" class="arch-list"></div>
+          </article>
+
+          <!-- Historial noche por noche -->
+          <article class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <span class="card-dot" style="background: var(--indigo)"></span>
+                Historial reciente
+              </div>
+              <span id="sleepHistoryBadge" class="badge badge-indigo tnum">0</span>
+            </div>
+            <div id="sleepNightsList" class="nights-list">
+              <div class="empty-state">Sin noches registradas en este periodo.</div>
+            </div>
+          </article>
+        </div>
       </section>
     </main>
+
+    <!-- Barra de navegación inferior -->
+    <nav id="bottomNav" class="bottom-nav hidden" aria-label="Navegación principal">
+      <button id="navOverview" class="nav-tab active" type="button" data-view="overview">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="9" rx="2" />
+          <rect x="14" y="3" width="7" height="5" rx="2" />
+          <rect x="14" y="12" width="7" height="9" rx="2" />
+          <rect x="3" y="16" width="7" height="5" rx="2" />
+        </svg>
+        Resumen
+      </button>
+      <button id="navSleep" class="nav-tab tab-sleep" type="button" data-view="sleep">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg>
+        Sueño
+      </button>
+    </nav>
 
     <!-- Modal de configuración y cuenta -->
     <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
@@ -1114,9 +1695,65 @@
       const userEmail = document.getElementById("userEmail");
       const toastEl = document.getElementById("toast");
 
+      const overviewPage = document.getElementById("overviewPage");
+      const sleepPage = document.getElementById("sleepPage");
+      const bottomNav = document.getElementById("bottomNav");
+      const navOverview = document.getElementById("navOverview");
+      const navSleep = document.getElementById("navSleep");
+      const overviewSleepCard = document.getElementById("overviewSleepCard");
+      const rangeButtons = Array.from(document.querySelectorAll("[data-sleep-days]"));
+
       let currentUser = null;
+      let currentSnapshot = null;
+      let currentView = window.location.hash === "#sueno" ? "sleep" : "overview";
+      let sleepRangeDays = 7;
+      let selectedSleepDate = null;
       let isSyncing = false;
       let toastTimer = null;
+
+      function setActiveView(view, updateHash = true) {
+        currentView = view === "sleep" ? "sleep" : "overview";
+        overviewPage.classList.toggle("hidden", currentView !== "overview");
+        sleepPage.classList.toggle("hidden", currentView !== "sleep");
+        navOverview.classList.toggle("active", currentView === "overview");
+        navSleep.classList.toggle("active", currentView === "sleep");
+        if (updateHash) {
+          const targetHash = currentView === "sleep" ? "#sueno" : "#resumen";
+          if (window.location.hash !== targetHash) {
+            history.replaceState(null, "", targetHash);
+          }
+        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        if (currentView === "sleep" && currentSnapshot) {
+          renderSleepPage(currentSnapshot);
+        }
+      }
+
+      navOverview.addEventListener("click", () => setActiveView("overview"));
+      navSleep.addEventListener("click", () => setActiveView("sleep"));
+      overviewSleepCard.addEventListener("click", () => setActiveView("sleep"));
+      overviewSleepCard.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          setActiveView("sleep");
+        }
+      });
+
+      window.addEventListener("hashchange", () => {
+        setActiveView(window.location.hash === "#sueno" ? "sleep" : "overview", false);
+      });
+
+      rangeButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          sleepRangeDays = Number(btn.dataset.sleepDays) || 7;
+          rangeButtons.forEach((b) =>
+            b.classList.toggle("active", b === btn)
+          );
+          if (currentSnapshot) {
+            renderSleepPage(currentSnapshot);
+          }
+        });
+      });
 
       // Registrar Service Worker para PWA
       if ("serviceWorker" in navigator) {
@@ -1314,11 +1951,14 @@
         if (!user) {
           authView.classList.remove("hidden");
           dashboardView.classList.add("hidden");
+          bottomNav.classList.add("hidden");
           return;
         }
 
         authView.classList.add("hidden");
         dashboardView.classList.remove("hidden");
+        bottomNav.classList.remove("hidden");
+        setActiveView(window.location.hash === "#sueno" ? "sleep" : currentView, false);
 
         userName.textContent = user.displayName || "Usuario";
         userEmail.textContent = user.email || "";
@@ -1408,6 +2048,7 @@
       // Renderizado del panel
       function renderSnapshot(data) {
         if (!data) return;
+        currentSnapshot = data;
 
         // Última sincronización
         if (data.syncedAt) {
@@ -1427,6 +2068,7 @@
         renderSleep(data.sleep);
         renderWorkouts7d(data.workouts7d, data.range);
         renderActivities(data.recentActivities || []);
+        renderSleepPage(data);
       }
 
       function renderHrv(hrv, hrvDaily) {
@@ -1689,6 +2331,675 @@
           hour: "2-digit",
           minute: "2-digit",
         });
+      }
+
+      // =====================================================
+      // PÁGINA DEDICADA DE SUEÑO: ANÁLISIS Y RECOMENDACIONES
+      // =====================================================
+      const SLEEP_TARGET_SECONDS = 7.5 * 3600; // Meta saludable base: 7h 30m
+
+      function renderSleepPage(data) {
+        const allHistory = Array.isArray(data?.sleepHistory) && data.sleepHistory.length > 0
+          ? data.sleepHistory
+          : Array.isArray(data?.sleepDaily)
+            ? data.sleepDaily
+            : data?.sleep
+              ? [data.sleep]
+              : [];
+
+        const validAll = allHistory
+          .filter((n) => n && n.date && (n.totalSeconds || 0) > 0)
+          .sort((a, b) => a.date.localeCompare(b.date));
+
+        const syncHintEl = document.getElementById("sleepSyncHint");
+        const needsHistorySync =
+          !Array.isArray(data?.sleepHistory) || (sleepRangeDays > 7 && validAll.length <= 7);
+        syncHintEl.classList.toggle("hidden", !needsHistorySync);
+
+        const windowNights = validAll.slice(-sleepRangeDays);
+        const last7Nights = validAll.slice(-7);
+
+        if (!windowNights.length) {
+          document.getElementById("sleepAvgDuration").textContent = "—";
+          document.getElementById("sleepNightsCount").textContent = "0 noches";
+          document.getElementById("sleepAvgScoreBadge").textContent = "Score —";
+          document.getElementById("sleepDebtVal").textContent = "—";
+          document.getElementById("sleepRegularityVal").textContent = "—";
+          document.getElementById("sleepScheduleVal").textContent = "—";
+          document.getElementById("sleepBioVal").textContent = "—";
+          document.getElementById("sleepHistoryChart").innerHTML =
+            '<div class="empty-state" style="width:100%">Sin registros de sueño en este periodo.</div>';
+          document.getElementById("selectedNightBox").classList.add("hidden");
+          document.getElementById("sleepArchList").innerHTML = "";
+          document.getElementById("sleepNightsList").innerHTML =
+            '<div class="empty-state">Pulsa <strong>Sincronizar</strong> para cargar tu historial de sueño.</div>';
+          document.getElementById("sleepRecsList").innerHTML =
+            '<div class="empty-state">Sincroniza tus datos para recibir recomendaciones personalizadas.</div>';
+          return;
+        }
+
+        if (!selectedSleepDate || !windowNights.some((n) => n.date === selectedSleepDate)) {
+          selectedSleepDate = windowNights.at(-1).date;
+        }
+
+        const stats = computeSleepStats(windowNights, last7Nights);
+
+        // 1. Resumen KPIs del periodo
+        document.getElementById("sleepAvgDuration").textContent = formatDurationHm(stats.avgTotalSec);
+        document.getElementById("sleepNightsCount").textContent =
+          `${windowNights.length} ${windowNights.length === 1 ? "noche" : "noches"}`;
+
+        const scoreBadge = document.getElementById("sleepAvgScoreBadge");
+        if (stats.avgScore != null) {
+          const scoreQual = classifySleepScore(stats.avgScore);
+          scoreBadge.textContent = `Score ${Math.round(stats.avgScore)} · ${scoreQual.label}`;
+          scoreBadge.className = `badge ${scoreQual.cls} tnum`;
+        } else {
+          scoreBadge.textContent = "Sin score";
+          scoreBadge.className = "badge badge-indigo tnum";
+        }
+
+        const diffPerNightMin = Math.round((stats.avgTotalSec - SLEEP_TARGET_SECONDS) / 60);
+        const debtLine = document.getElementById("sleepDebtLine");
+        if (diffPerNightMin < -5) {
+          debtLine.textContent = `${formatDurationHm(Math.abs(diffPerNightMin) * 60)} por debajo de tu meta de 7h 30m/noche`;
+        } else if (diffPerNightMin > 10) {
+          debtLine.textContent = `+${formatDurationHm(diffPerNightMin * 60)} por encima de la meta de 7h 30m/noche`;
+        } else {
+          debtLine.textContent = "Dentro de la meta recomendada (7h 30m / noche)";
+        }
+
+        const debtValEl = document.getElementById("sleepDebtVal");
+        const debtSubEl = document.getElementById("sleepDebtSub");
+        if (stats.debt7dSec > 1800) {
+          debtValEl.textContent = `-${formatDurationHm(stats.debt7dSec)}`;
+          debtValEl.style.color = stats.debt7dSec >= 4 * 3600 ? "var(--rose)" : "var(--amber)";
+          debtSubEl.textContent = `Déficit acumulado (${last7Nights.length}d)`;
+        } else if (stats.debt7dSec < -1800) {
+          debtValEl.textContent = `+${formatDurationHm(Math.abs(stats.debt7dSec))}`;
+          debtValEl.style.color = "var(--green)";
+          debtSubEl.textContent = `Superávit (${last7Nights.length}d)`;
+        } else {
+          debtValEl.textContent = "Equilibrado";
+          debtValEl.style.color = "var(--green)";
+          debtSubEl.textContent = `Balance estable (${last7Nights.length}d)`;
+        }
+
+        const regValEl = document.getElementById("sleepRegularityVal");
+        const regSubEl = document.getElementById("sleepRegularitySub");
+        if (stats.bedtimeStdMin != null) {
+          regValEl.textContent = `±${Math.round(stats.bedtimeStdMin)} min`;
+          if (stats.bedtimeStdMin <= 30) {
+            regValEl.style.color = "var(--green)";
+            regSubEl.textContent = "Excelente consistencia";
+          } else if (stats.bedtimeStdMin <= 50) {
+            regValEl.style.color = "var(--amber)";
+            regSubEl.textContent = "Regularidad moderada";
+          } else {
+            regValEl.style.color = "var(--rose)";
+            regSubEl.textContent = "Horarios irregulares";
+          }
+        } else {
+          regValEl.textContent = "—";
+          regValEl.style.color = "";
+          regSubEl.textContent = "Sincroniza para calcular";
+        }
+
+        const schedEl = document.getElementById("sleepScheduleVal");
+        if (stats.avgBedtimeMin != null && stats.avgWakeMin != null) {
+          schedEl.textContent = `${formatClockMinutes(stats.avgBedtimeMin)} → ${formatClockMinutes(stats.avgWakeMin)}`;
+        } else {
+          schedEl.textContent = "—";
+        }
+
+        const bioEl = document.getElementById("sleepBioVal");
+        const bioParts = [];
+        if (stats.avgHr != null) bioParts.push(`${Math.round(stats.avgHr)} bpm`);
+        if (stats.avgResp != null) bioParts.push(`${stats.avgResp.toFixed(1)} rpm`);
+        bioEl.textContent = bioParts.length ? bioParts.join(" · ") : "—";
+
+        // 2. Gráfico interactivo
+        renderSleepHistoryChart(windowNights);
+        renderSelectedNightDetail(windowNights);
+
+        // 3. Recomendaciones personalizadas
+        const recs = buildSleepRecommendations({
+          windowNights,
+          last7Nights,
+          stats,
+          hrv: data?.hrv || null,
+        });
+        renderSleepRecommendations(recs);
+
+        // 4. Arquitectura del sueño
+        renderSleepArchitecture(stats);
+
+        // 5. Historial noche por noche
+        renderSleepNightsList(windowNights);
+      }
+
+      function computeSleepStats(nights, last7Nights) {
+        const count = nights.length;
+        const avgTotalSec = nights.reduce((a, n) => a + (n.totalSeconds || 0), 0) / count;
+        const avgDeepSec = nights.reduce((a, n) => a + (n.deepSeconds || 0), 0) / count;
+        const avgRemSec = nights.reduce((a, n) => a + (n.remSeconds || 0), 0) / count;
+        const avgLightSec = nights.reduce((a, n) => a + (n.lightSeconds || 0), 0) / count;
+        const avgAwakeSec = nights.reduce((a, n) => a + (n.awakeSeconds || 0), 0) / count;
+
+        const stageTotal = Math.max(1, avgDeepSec + avgRemSec + avgLightSec);
+        const deepPct = (avgDeepSec / stageTotal) * 100;
+        const remPct = (avgRemSec / stageTotal) * 100;
+        const lightPct = (avgLightSec / stageTotal) * 100;
+        const awakePct = (avgAwakeSec / Math.max(1, avgTotalSec + avgAwakeSec)) * 100;
+
+        const scored = nights.filter((n) => n.score != null);
+        const avgScore = scored.length
+          ? scored.reduce((a, n) => a + n.score, 0) / scored.length
+          : null;
+
+        const debt7dSec = last7Nights.reduce(
+          (acc, n) => acc + (SLEEP_TARGET_SECONDS - (n.totalSeconds || 0)),
+          0
+        );
+
+        const hrItems = nights.filter((n) => n.avgHeartRate != null || n.restingHeartRate != null);
+        const avgHr = hrItems.length
+          ? hrItems.reduce((a, n) => a + (n.avgHeartRate ?? n.restingHeartRate), 0) / hrItems.length
+          : null;
+
+        const respItems = nights.filter((n) => n.avgRespiration != null);
+        const avgResp = respItems.length
+          ? respItems.reduce((a, n) => a + n.avgRespiration, 0) / respItems.length
+          : null;
+
+        // Promedio circular de hora de dormir (desplaza horas < 12:00 a +24h para cruzar medianoche)
+        const bedMins = nights
+          .map((n) => extractGarminLocalMinutes(n.sleepStartLocal))
+          .filter((m) => m != null)
+          .map((m) => (m < 12 * 60 ? m + 24 * 60 : m));
+
+        const wakeMins = nights
+          .map((n) => extractGarminLocalMinutes(n.sleepEndLocal))
+          .filter((m) => m != null);
+
+        let avgBedtimeMin = null;
+        let bedtimeStdMin = null;
+        if (bedMins.length >= 1) {
+          const mean = bedMins.reduce((a, b) => a + b, 0) / bedMins.length;
+          avgBedtimeMin = ((Math.round(mean) % 1440) + 1440) % 1440;
+          if (bedMins.length >= 2) {
+            const variance =
+              bedMins.reduce((acc, m) => acc + Math.pow(m - mean, 2), 0) / bedMins.length;
+            bedtimeStdMin = Math.sqrt(variance);
+          }
+        }
+
+        const avgWakeMin = wakeMins.length
+          ? Math.round(wakeMins.reduce((a, b) => a + b, 0) / wakeMins.length) % 1440
+          : null;
+
+        return {
+          avgTotalSec,
+          avgDeepSec,
+          avgRemSec,
+          avgLightSec,
+          avgAwakeSec,
+          deepPct,
+          remPct,
+          lightPct,
+          awakePct,
+          avgScore,
+          debt7dSec,
+          avgHr,
+          avgResp,
+          avgBedtimeMin,
+          bedtimeStdMin,
+          avgWakeMin,
+        };
+      }
+
+      function renderSleepHistoryChart(nights) {
+        const chartEl = document.getElementById("sleepHistoryChart");
+        const goalLineEl = document.getElementById("sleepGoalLine");
+        chartEl.innerHTML = "";
+
+        const maxSec = Math.max(
+          9.5 * 3600,
+          ...nights.map((n) => (n.totalSeconds || 0) + 1800)
+        );
+
+        // Posicionar línea de meta (7.5h) dentro del área de barras
+        const chartUsablePx = 122;
+        const goalPctFromTop = Math.max(
+          4,
+          Math.min(88, (1 - SLEEP_TARGET_SECONDS / maxSec) * 100)
+        );
+        goalLineEl.style.top = `${14 + (goalPctFromTop / 100) * chartUsablePx}px`;
+
+        const dayLetters = ["D", "L", "M", "X", "J", "V", "S"];
+        nights.forEach((night, idx) => {
+          const col = document.createElement("div");
+          col.className = `sleep-bar-col${night.date === selectedSleepDate ? " selected" : ""}`;
+          col.title = `${night.date}: ${formatDurationHm(night.totalSeconds)}`;
+
+          const track = document.createElement("div");
+          track.className = "sleep-bar-track";
+
+          const stack = document.createElement("div");
+          stack.className = "sleep-bar-stack";
+          const totalPct = Math.max(8, Math.round(((night.totalSeconds || 0) / maxSec) * 100));
+          stack.style.height = `${totalPct}%`;
+
+          const stageSum = Math.max(
+            1,
+            (night.deepSeconds || 0) + (night.remSeconds || 0) + (night.lightSeconds || 0)
+          );
+          const deepH = ((night.deepSeconds || 0) / stageSum) * 100;
+          const remH = ((night.remSeconds || 0) / stageSum) * 100;
+          const lightH = ((night.lightSeconds || 0) / stageSum) * 100;
+
+          stack.innerHTML = `
+            <div class="seg-deep" style="height:${deepH}%"></div>
+            <div class="seg-rem" style="height:${remH}%"></div>
+            <div class="seg-light" style="height:${lightH}%"></div>
+          `;
+          track.appendChild(stack);
+
+          const lbl = document.createElement("span");
+          lbl.className = "sleep-bar-lbl tnum";
+          if (nights.length <= 7) {
+            const [y, m, d] = night.date.split("-").map(Number);
+            lbl.textContent = dayLetters[new Date(y, m - 1, d).getDay()];
+          } else if (nights.length <= 14 || idx % 3 === 0 || idx === nights.length - 1) {
+            lbl.textContent = night.date.slice(8);
+          } else {
+            lbl.textContent = "";
+          }
+
+          col.append(track, lbl);
+          col.addEventListener("click", () => {
+            selectedSleepDate = night.date;
+            renderSleepHistoryChart(nights);
+            renderSelectedNightDetail(nights);
+            renderSleepNightsList(nights);
+          });
+          chartEl.appendChild(col);
+        });
+      }
+
+      function renderSelectedNightDetail(nights) {
+        const box = document.getElementById("selectedNightBox");
+        const night = nights.find((n) => n.date === selectedSleepDate) || nights.at(-1);
+        if (!night) {
+          box.classList.add("hidden");
+          return;
+        }
+        box.classList.remove("hidden");
+
+        const bedMin = extractGarminLocalMinutes(night.sleepStartLocal);
+        const wakeMin = extractGarminLocalMinutes(night.sleepEndLocal);
+        const schedText =
+          bedMin != null && wakeMin != null
+            ? `${formatClockMinutes(bedMin)} → ${formatClockMinutes(wakeMin)}`
+            : null;
+
+        const chips = [
+          `Profundo ${formatDurationHm(night.deepSeconds)}`,
+          `REM ${formatDurationHm(night.remSeconds)}`,
+          `Ligero ${formatDurationHm(night.lightSeconds)}`,
+          `Despierto ${formatDurationHm(night.awakeSeconds)}`,
+        ];
+        if (schedText) chips.unshift(schedText);
+        if (night.avgHeartRate != null) chips.push(`FC ${Math.round(night.avgHeartRate)} bpm`);
+
+        box.innerHTML = `
+          <div class="selected-night-top tnum">
+            <span class="selected-night-date">${formatShortDate(night.date)} · ${formatDurationHm(night.totalSeconds)}</span>
+            <span class="badge ${night.score != null ? classifySleepScore(night.score).cls : "badge-indigo"}">
+              ${night.score != null ? `Score ${Math.round(night.score)}` : "Registrado"}
+            </span>
+          </div>
+          <div class="selected-night-meta tnum">
+            ${chips.map((c) => `<span class="activity-chip">${c}</span>`).join("")}
+          </div>
+        `;
+      }
+
+      function renderSleepArchitecture(stats) {
+        const listEl = document.getElementById("sleepArchList");
+        const phases = [
+          {
+            name: "Sueño profundo",
+            desc: "Recuperación muscular, sistema inmune y hormona de crecimiento",
+            color: "#6366f1",
+            sec: stats.avgDeepSec,
+            pct: stats.deepPct,
+            minPct: 15,
+            maxPct: 25,
+            idealText: "Ideal: 15% – 25%",
+          },
+          {
+            name: "Sueño REM",
+            desc: "Consolidación de memoria, aprendizaje y recuperación cognitiva",
+            color: "#c084fc",
+            sec: stats.avgRemSec,
+            pct: stats.remPct,
+            minPct: 20,
+            maxPct: 25,
+            idealText: "Ideal: 20% – 25%",
+          },
+          {
+            name: "Sueño ligero",
+            desc: "Base del descanso nocturno y transición entre ciclos",
+            color: "#38bdf8",
+            sec: stats.avgLightSec,
+            pct: stats.lightPct,
+            minPct: 45,
+            maxPct: 60,
+            idealText: "Ideal: 45% – 60%",
+          },
+          {
+            name: "Tiempo despierto",
+            desc: "Microdespertares y fragmentación durante la noche",
+            color: "#fbbf24",
+            sec: stats.avgAwakeSec,
+            pct: stats.awakePct,
+            minPct: 0,
+            maxPct: 8,
+            idealText: "Ideal: < 8%",
+            lowerIsBetter: true,
+          },
+        ];
+
+        listEl.innerHTML = phases
+          .map((p) => {
+            let statusLabel = "Óptimo";
+            let statusCls = "badge-green";
+            if (p.lowerIsBetter) {
+              if (p.pct > p.maxPct) {
+                statusLabel = "Elevado";
+                statusCls = "badge-amber";
+              }
+            } else if (p.pct < p.minPct) {
+              statusLabel = "Bajo";
+              statusCls = "badge-amber";
+            } else if (p.pct > p.maxPct + 5) {
+              statusLabel = "Alto";
+              statusCls = "badge-cyan";
+            }
+
+            return `
+              <div class="arch-row tnum">
+                <div class="arch-head">
+                  <div class="arch-name">
+                    <span class="legend-swatch" style="background:${p.color}"></span>
+                    ${p.name}
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px">
+                    <span class="arch-nums">${formatDurationHm(p.sec)} (${Math.round(p.pct)}%)</span>
+                    <span class="badge ${statusCls}">${statusLabel}</span>
+                  </div>
+                </div>
+                <div class="arch-track">
+                  <div class="arch-fill" style="width:${Math.min(100, Math.round(p.pct))}%;background:${p.color}"></div>
+                </div>
+                <div class="arch-foot">
+                  <span>${p.desc}</span>
+                  <span style="flex-shrink:0;margin-left:8px">${p.idealText}</span>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      function buildSleepRecommendations({ windowNights, last7Nights, stats, hrv }) {
+        const recs = [];
+        const latest = windowNights.at(-1);
+
+        // 1. Noche reciente muy corta (< 6h 30m)
+        if (latest && (latest.totalSeconds || 0) < 6.5 * 3600) {
+          const deficitMin = Math.round((SLEEP_TARGET_SECONDS - latest.totalSeconds) / 60);
+          recs.push({
+            level: "high",
+            badge: "Prioridad alta",
+            badgeCls: "badge-rose",
+            icon: "🌙",
+            title: `Recupera tu noche corta (${formatDurationHm(latest.totalSeconds)})`,
+            desc: `Tu último registro (${formatShortDate(latest.date)}) quedó ${formatDurationHm(deficitMin * 60)} por debajo de las 7h 30m. Las noches cortas recortan especialmente los últimos ciclos de sueño REM.`,
+            action: "Acción hoy: adelanta tu hora de acostarte 45 min esta noche. Si sientes fatiga a mediodía, haz una siesta breve de máximo 20 min antes de las 15:00.",
+          });
+        }
+
+        // 2. Cruce con HRV nocturno
+        if (
+          hrv?.lastNightAvg != null &&
+          hrv?.weeklyAvg != null &&
+          hrv.lastNightAvg < hrv.weeklyAvg * 0.85
+        ) {
+          const dropPct = Math.round((1 - hrv.lastNightAvg / hrv.weeklyAvg) * 100);
+          recs.push({
+            level: "high",
+            badge: "Recuperación",
+            badgeCls: "badge-rose",
+            icon: "💚",
+            title: `HRV nocturno ${dropPct}% bajo tu media semanal`,
+            desc: `Tu HRV bajó a ${Math.round(hrv.lastNightAvg)} ms frente a tu media de ${Math.round(hrv.weeklyAvg)} ms. Esto señala carga acumulada en el sistema nervioso, frecuentemente amplificada por sueño insuficiente o estrés.`,
+            action: "Acción hoy: evita entrenamientos de máxima intensidad (cambia a Zona 2 o movilidad), hidrátate bien y protege al menos 8 horas en cama hoy.",
+          });
+        }
+
+        // 3. Deuda semanal acumulada
+        if (last7Nights.length >= 3 && stats.debt7dSec >= 2.5 * 3600) {
+          recs.push({
+            level: "high",
+            badge: "Deuda de sueño",
+            badgeCls: "badge-amber",
+            icon: "⏳",
+            title: `Deuda acumulada de ${formatDurationHm(stats.debt7dSec)} en los últimos ${last7Nights.length} días`,
+            desc: `Tu promedio del periodo es de ${formatDurationHm(stats.avgTotalSec)}. Acumular más de 3 horas de déficit semanal reduce el rendimiento físico, el estado de ánimo y la sensibilidad a la insulina.`,
+            action: "Acción esta semana: en vez de intentar compensar todo el fin de semana, suma 30–40 min extra durante las próximas 4 noches.",
+          });
+        }
+
+        // 4. Irregularidad de horarios
+        if (stats.bedtimeStdMin != null && stats.bedtimeStdMin > 45) {
+          recs.push({
+            level: "medium",
+            badge: "Ritmo circadiano",
+            badgeCls: "badge-amber",
+            icon: "⏰",
+            title: `Variación alta en tu hora de dormir (±${Math.round(stats.bedtimeStdMin)} min)`,
+            desc: `Acostarte a horas muy distintas confunde tu reloj biológico ("jetlag social") y dificulta conciliar el sueño profundo aunque pases suficientes horas en cama.`,
+            action: `Acción: fija una alarma de desconexión 45 min antes de tu hora objetivo (tu media actual es ${formatClockMinutes(stats.avgBedtimeMin)}) y mantén una hora de despertar estable (±30 min).`,
+          });
+        }
+
+        // 5. Sueño profundo bajo (< 15%)
+        if (stats.deepPct < 15) {
+          recs.push({
+            level: "medium",
+            badge: "Sueño profundo",
+            badgeCls: "badge-indigo",
+            icon: "🔋",
+            title: `Sueño profundo bajo (${Math.round(stats.deepPct)}% vs 15–25% ideal)`,
+            desc: `Promedias ${formatDurationHm(stats.avgDeepSec)} de sueño profundo. Esta fase ocurre principalmente en la primera mitad de la noche y es clave para la reparación muscular.`,
+            action: "Acción: mantén el cuarto fresco (18–20 °C), cena liviano al menos 2.5–3 h antes de dormir y evita alcohol o ejercicio intenso justo antes de acostarte.",
+          });
+        }
+
+        // 6. Sueño REM bajo (< 18%)
+        if (stats.remPct < 18) {
+          recs.push({
+            level: "medium",
+            badge: "Sueño REM",
+            badgeCls: "badge-indigo",
+            icon: "🧠",
+            title: `Sueño REM reducido (${Math.round(stats.remPct)}% vs 20–25% ideal)`,
+            desc: `Promedias ${formatDurationHm(stats.avgRemSec)} de REM. Como los bloques más largos de REM suceden en las últimas 2 horas de descanso, despertar con alarma demasiado pronto suele recortarlos.`,
+            action: "Acción: protege tus últimas horas de sueño acostándote más temprano para completar 5 ciclos completos (~7h 30m) y evita cafeína después de las 14:00.",
+          });
+        }
+
+        // 7. Fragmentación / despertares elevados (> 8% o > 30 min)
+        if (stats.awakePct > 8 || stats.avgAwakeSec > 35 * 60) {
+          recs.push({
+            level: "medium",
+            badge: "Continuidad",
+            badgeCls: "badge-amber",
+            icon: "✨",
+            title: `Despertares nocturnos elevados (${formatDurationHm(stats.avgAwakeSec)}/noche)`,
+            desc: `Pasas un ${Math.round(stats.awakePct)}% de la noche despierto, lo que fragmenta los ciclos y reduce tu puntuación de sueño.`,
+            action: "Acción: reduce pantallas y luz blanca 60 min antes de dormir, limita líquidos 90 min antes de acostarte y haz 5 min de respiración lenta (4s inhalar / 6s exhalar).",
+          });
+        }
+
+        // 8. Tendencia reciente (últimas 3 noches vs previas)
+        if (windowNights.length >= 6) {
+          const recent3 = windowNights.slice(-3);
+          const prev = windowNights.slice(0, -3);
+          const avgRecent = recent3.reduce((a, n) => a + n.totalSeconds, 0) / recent3.length;
+          const avgPrev = prev.reduce((a, n) => a + n.totalSeconds, 0) / prev.length;
+          const deltaMin = Math.round((avgRecent - avgPrev) / 60);
+
+          if (deltaMin >= 25) {
+            recs.push({
+              level: "good",
+              badge: "Tendencia positiva",
+              badgeCls: "badge-green",
+              icon: "📈",
+              title: `¡Vas mejorando! +${deltaMin} min en las últimas 3 noches`,
+              desc: `Tu promedio subió a ${formatDurationHm(avgRecent)} frente a ${formatDurationHm(avgPrev)} en días previos.`,
+              action: "Acción: identifica qué rutina repetiste estas últimas 3 noches (hora de cena, pantallas, entrenamiento) y conviértela en tu estándar.",
+            });
+          } else if (deltaMin <= -30) {
+            recs.push({
+              level: "medium",
+              badge: "Tendencia a la baja",
+              badgeCls: "badge-amber",
+              icon: "📉",
+              title: `Tu descanso cayó ${Math.abs(deltaMin)} min en las últimas 3 noches`,
+              desc: `Pasaste de ${formatDurationHm(avgPrev)} a ${formatDurationHm(avgRecent)}. Cortar esta racha a tiempo evita fatiga acumulada.`,
+              action: "Acción: bloquea hoy tu hora de desconexión en el calendario para frenar la tendencia esta misma noche.",
+            });
+          }
+        }
+
+        // 9. Refuerzo positivo si todo está sólido
+        if (recs.length === 0 || (stats.avgTotalSec >= 7.25 * 3600 && (stats.avgScore == null || stats.avgScore >= 78))) {
+          recs.push({
+            level: "good",
+            badge: "Buen ritmo",
+            badgeCls: "badge-green",
+            icon: "🏆",
+            title: "Base de descanso sólida",
+            desc: `Mantienes un promedio de ${formatDurationHm(stats.avgTotalSec)} con buena arquitectura de fases (${Math.round(stats.deepPct)}% profundo, ${Math.round(stats.remPct)}% REM).`,
+            action: "Acción para sostenerlo: toma 10–15 min de luz solar natural en la primera hora tras despertar para reforzar tu ritmo circadiano y facilitar el sueño de la noche.",
+          });
+        }
+
+        return recs;
+      }
+
+      function renderSleepRecommendations(recs) {
+        const listEl = document.getElementById("sleepRecsList");
+        document.getElementById("recsCountBadge").textContent = String(recs.length);
+
+        listEl.innerHTML = recs
+          .map(
+            (r) => `
+            <div class="rec-item rec-${r.level}">
+              <div class="rec-top">
+                <div class="rec-title"><span>${r.icon}</span><span>${r.title}</span></div>
+                <span class="badge ${r.badgeCls}">${r.badge}</span>
+              </div>
+              <div class="rec-desc">${r.desc}</div>
+              <div class="rec-action">${r.action}</div>
+            </div>
+          `
+          )
+          .join("");
+      }
+
+      function renderSleepNightsList(nights) {
+        const listEl = document.getElementById("sleepNightsList");
+        const ordered = [...nights].reverse();
+        document.getElementById("sleepHistoryBadge").textContent = String(ordered.length);
+
+        listEl.innerHTML = "";
+        ordered.forEach((night) => {
+          const row = document.createElement("div");
+          row.className = `night-row${night.date === selectedSleepDate ? " selected" : ""}`;
+
+          const totalStage = Math.max(
+            1,
+            (night.deepSeconds || 0) +
+              (night.remSeconds || 0) +
+              (night.lightSeconds || 0) +
+              (night.awakeSeconds || 0)
+          );
+          const bedMin = extractGarminLocalMinutes(night.sleepStartLocal);
+          const wakeMin = extractGarminLocalMinutes(night.sleepEndLocal);
+          const sched =
+            bedMin != null && wakeMin != null
+              ? `${formatClockMinutes(bedMin)} – ${formatClockMinutes(wakeMin)}`
+              : `Prof. ${formatDurationHm(night.deepSeconds)} · REM ${formatDurationHm(night.remSeconds)}`;
+
+          const scoreHtml =
+            night.score != null
+              ? `<span class="badge ${classifySleepScore(night.score).cls} tnum">Score ${Math.round(night.score)}</span>`
+              : `<span class="badge badge-indigo tnum">—</span>`;
+
+          row.innerHTML = `
+            <div class="night-row-top tnum">
+              <span class="night-row-date">${formatShortDate(night.date)}</span>
+              <div style="display:flex;align-items:center;gap:8px">
+                <span class="night-row-dur">${formatDurationHm(night.totalSeconds)}</span>
+                ${scoreHtml}
+              </div>
+            </div>
+            <div class="night-row-sub tnum">
+              <span>${sched}</span>
+              <span>P ${formatDurationHm(night.deepSeconds)} · R ${formatDurationHm(night.remSeconds)}</span>
+            </div>
+            <div class="night-mini-bar">
+              <div class="seg-deep" style="width:${((night.deepSeconds || 0) / totalStage) * 100}%"></div>
+              <div class="seg-rem" style="width:${((night.remSeconds || 0) / totalStage) * 100}%"></div>
+              <div class="seg-light" style="width:${((night.lightSeconds || 0) / totalStage) * 100}%"></div>
+              <div class="seg-awake" style="width:${((night.awakeSeconds || 0) / totalStage) * 100}%"></div>
+            </div>
+          `;
+
+          row.addEventListener("click", () => {
+            selectedSleepDate = night.date;
+            renderSleepHistoryChart(nights);
+            renderSelectedNightDetail(nights);
+            renderSleepNightsList(nights);
+          });
+          listEl.appendChild(row);
+        });
+      }
+
+      function classifySleepScore(score) {
+        if (score >= 85) return { label: "Excelente", cls: "badge-green" };
+        if (score >= 75) return { label: "Bueno", cls: "badge-cyan" };
+        if (score >= 60) return { label: "Regular", cls: "badge-amber" };
+        return { label: "Bajo", cls: "badge-rose" };
+      }
+
+      function extractGarminLocalMinutes(timestampMs) {
+        if (!timestampMs || !Number.isFinite(Number(timestampMs))) return null;
+        const dt = new Date(Number(timestampMs));
+        if (Number.isNaN(dt.getTime())) return null;
+        return dt.getUTCHours() * 60 + dt.getUTCMinutes();
+      }
+
+      function formatClockMinutes(totalMinutes) {
+        if (totalMinutes == null) return "—";
+        const normalized = ((Math.round(totalMinutes) % 1440) + 1440) % 1440;
+        const h = Math.floor(normalized / 60);
+        const m = normalized % 60;
+        return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
       }
     </script>
   </body>

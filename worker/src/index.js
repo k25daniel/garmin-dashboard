@@ -270,9 +270,10 @@ async function fetchGarminJson(path, bearerToken) {
 }
 
 async function fetchAllGarminMetrics(bearerToken, startDate, endDate) {
+  const sleepStartDate = shiftIsoDate(endDate, -27); // 28 días para análisis histórico de sueño
   const endpoints = {
     activities: `/activitylist-service/activities/search/activities?start=0&limit=30&startDate=${startDate}&endDate=${endDate}`,
-    sleep: `/sleep-service/sleep/dailySleepSummariesByDate?startDate=${startDate}&endDate=${endDate}`,
+    sleep: `/sleep-service/sleep/dailySleepSummariesByDate?startDate=${sleepStartDate}&endDate=${endDate}`,
     hrv: `/hrv-service/hrv/daily/${startDate}/${endDate}`,
     steps: `/usersummary-service/stats/steps/daily/${startDate}/${endDate}`,
   };
@@ -326,30 +327,27 @@ function buildDashboardSnapshot({
 
   const latestHrv = [...hrvDaily].reverse().find((d) => d.lastNightAvg != null) || hrvDaily.at(-1) || null;
 
-  // Normalizar Sueño
+  // Normalizar Sueño (hasta 28 días)
   const sleepList = Array.isArray(sleepRaw)
     ? sleepRaw
     : Array.isArray(sleepRaw?.dailySleepSummaries)
       ? sleepRaw.dailySleepSummaries
       : [];
 
-  const sleepDaily = sleepList
+  const sleepHistory = sleepList
     .map((entry) => {
       const dto = entry.dailySleepDTO || entry;
+      const scoresObj = entry.sleepScores || dto.sleepScores || {};
       const totalSeconds =
         toNumberOrNull(entry.sleepTimeSeconds) ??
         toNumberOrNull(dto.sleepTimeSeconds) ??
         sumPresent(dto.deepSleepSeconds, dto.lightSleepSeconds, dto.remSleepSeconds);
 
       const score =
-        toNumberOrNull(entry.sleepScores?.overall?.value) ??
-        toNumberOrNull(dto.sleepScores?.overall?.value) ??
+        toNumberOrNull(scoresObj?.overall?.value) ??
         toNumberOrNull(entry.overallSleepScore);
 
-      const qualifier =
-        entry.sleepScores?.overall?.qualifierKey ||
-        dto.sleepScores?.overall?.qualifierKey ||
-        null;
+      const qualifier = scoresObj?.overall?.qualifierKey || null;
 
       return {
         date: entry.calendarDate || dto.calendarDate || null,
@@ -358,18 +356,40 @@ function buildDashboardSnapshot({
         lightSeconds: toNumberOrNull(entry.lightSleepSeconds ?? dto.lightSleepSeconds) ?? 0,
         remSeconds: toNumberOrNull(entry.remSleepSeconds ?? dto.remSleepSeconds) ?? 0,
         awakeSeconds: toNumberOrNull(entry.awakeSleepSeconds ?? dto.awakeSleepSeconds) ?? 0,
+        napSeconds: toNumberOrNull(entry.napTimeSeconds ?? dto.napTimeSeconds) ?? 0,
         score,
         qualifier,
+        sleepStartLocal: toNumberOrNull(
+          entry.sleepStartTimestampLocal ?? dto.sleepStartTimestampLocal
+        ),
+        sleepEndLocal: toNumberOrNull(
+          entry.sleepEndTimestampLocal ?? dto.sleepEndTimestampLocal
+        ),
         avgHeartRate: toNumberOrNull(entry.avgHeartRate ?? dto.avgHeartRate),
         restingHeartRate: toNumberOrNull(entry.restingHeartRate ?? dto.restingHeartRate),
+        avgRespiration: toNumberOrNull(
+          entry.averageRespirationValue ?? dto.averageRespirationValue
+        ),
+        avgSpO2: toNumberOrNull(entry.averageSpO2Value ?? dto.averageSpO2Value),
+        avgSleepStress: toNumberOrNull(entry.avgSleepStress ?? dto.avgSleepStress),
+        subScores: {
+          deep: toNumberOrNull(scoresObj?.deep?.value),
+          rem: toNumberOrNull(scoresObj?.rem?.value),
+          light: toNumberOrNull(scoresObj?.light?.value),
+          awake: toNumberOrNull(scoresObj?.awake?.value),
+          duration: toNumberOrNull(scoresObj?.duration?.value),
+          restlessness: toNumberOrNull(scoresObj?.restlessness?.value),
+        },
       };
     })
     .filter((d) => d.date)
     .sort((a, b) => a.date.localeCompare(b.date));
 
+  const sleepDaily = sleepHistory.filter((d) => d.date >= startDate);
+
   const latestSleep =
-    [...sleepDaily].reverse().find((d) => (d.totalSeconds || 0) > 0) ||
-    sleepDaily.at(-1) ||
+    [...sleepHistory].reverse().find((d) => (d.totalSeconds || 0) > 0) ||
+    sleepHistory.at(-1) ||
     null;
 
   // Normalizar Pasos
@@ -451,6 +471,7 @@ function buildDashboardSnapshot({
     hrvDaily,
     sleep: latestSleep,
     sleepDaily,
+    sleepHistory,
     stepsToday,
     stepsDaily,
     workouts7d,
