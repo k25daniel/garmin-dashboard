@@ -1,0 +1,15 @@
+name = "garmin-proxy"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+
+[[kv_namespaces]]
+binding = "GARMIN_KV"
+id = "ed61889a71c1421d9a18ad7b7278049f"
+
+[vars]
+ALLOWED_EMAIL = "k25daniel@gmail.com"
+ALLOWED_ORIGIN = "https://k25daniel.github.io"
+FIREBASE_API_KEY = "AIzaSyCML7_guls6M0TU6DaAQcg83v6ogVHv1NU"
+
+# Secretos requeridos (configurar con `npx wrangler secret put ...`):
+# - GARMIN_API_KEY: Tu Personal API Key generada en Garmin Connect Web

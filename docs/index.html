@@ -1,0 +1,1683 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#090d16" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <meta name="apple-mobile-web-app-title" content="Garmin Pulse" />
+    <title>Garmin Pulse — Panel de Métricas</title>
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="apple-touch-icon" href="./icon.svg" />
+
+    <style>
+      :root {
+        --bg: #090d16;
+        --bg-elevated: #111827;
+        --bg-card: #131c2e;
+        --bg-card-soft: #182338;
+        --border: rgba(148, 163, 184, 0.14);
+        --border-strong: rgba(148, 163, 184, 0.24);
+        --text: #f8fafc;
+        --text-muted: #94a3b8;
+        --text-dim: #64748b;
+        --cyan: #38bdf8;
+        --teal: #2dd4bf;
+        --green: #34d399;
+        --indigo: #818cf8;
+        --purple: #c084fc;
+        --amber: #fbbf24;
+        --rose: #fb7185;
+        --radius: 20px;
+        --radius-sm: 12px;
+        --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      html,
+      body {
+        background-color: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter",
+          "Segoe UI", Roboto, sans-serif;
+        min-height: 100dvh;
+        line-height: 1.45;
+        overflow-x: hidden;
+      }
+
+      body {
+        background-image: radial-gradient(
+            circle at 12% 0%,
+            rgba(56, 189, 248, 0.11),
+            transparent 42%
+          ),
+          radial-gradient(
+            circle at 88% 12%,
+            rgba(129, 140, 248, 0.1),
+            transparent 38%
+          );
+        padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+      }
+
+      .app-shell {
+        max-width: 540px;
+        margin: 0 auto;
+        padding: 16px 16px 36px;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      .tnum {
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Auth Screen */
+      .auth-view {
+        min-height: calc(100dvh - 48px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .auth-card {
+        width: 100%;
+        background: linear-gradient(180deg, #141f35 0%, #0f172a 100%);
+        border: 1px solid var(--border);
+        border-radius: 28px;
+        padding: 32px 24px;
+        text-align: center;
+        box-shadow: var(--shadow);
+      }
+
+      .brand-logo {
+        width: 64px;
+        height: 64px;
+        margin: 0 auto 18px;
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 8px 24px rgba(56, 189, 248, 0.25);
+      }
+
+      .brand-logo img {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+
+      .auth-card h1 {
+        font-size: 1.55rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        margin-bottom: 8px;
+      }
+
+      .auth-card p {
+        color: var(--text-muted);
+        font-size: 0.92rem;
+        margin-bottom: 24px;
+      }
+
+      .btn {
+        appearance: none;
+        border: none;
+        border-radius: 14px;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        transition: transform 0.14s ease, opacity 0.14s ease,
+          background-color 0.18s ease;
+      }
+
+      .btn:active {
+        transform: scale(0.98);
+      }
+
+      .btn:disabled {
+        opacity: 0.58;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .btn-google {
+        width: 100%;
+        padding: 14px 18px;
+        background: #f8fafc;
+        color: #0f172a;
+        font-size: 0.96rem;
+        box-shadow: 0 6px 20px rgba(248, 250, 252, 0.12);
+      }
+
+      .btn-primary {
+        padding: 10px 15px;
+        background: linear-gradient(135deg, #0ea5e9, #22d3ee);
+        color: #04121f;
+        font-size: 0.88rem;
+        box-shadow: 0 6px 18px rgba(14, 165, 233, 0.3);
+      }
+
+      .btn-ghost {
+        padding: 9px 12px;
+        background: rgba(148, 163, 184, 0.1);
+        color: var(--text);
+        border: 1px solid var(--border);
+        font-size: 0.84rem;
+      }
+
+      .btn-icon {
+        width: 38px;
+        height: 38px;
+        padding: 0;
+        border-radius: 12px;
+        background: rgba(148, 163, 184, 0.1);
+        border: 1px solid var(--border);
+        color: var(--text-muted);
+      }
+
+      /* Header */
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 14px;
+      }
+
+      .brand-inline {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .brand-inline img {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        flex-shrink: 0;
+      }
+
+      .brand-text h1 {
+        font-size: 1.08rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        line-height: 1.15;
+      }
+
+      .sync-meta {
+        font-size: 0.74rem;
+        color: var(--text-muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .topbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      .spin {
+        animation: spin 0.9s linear infinite;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* Date selector bar */
+      .snapshot-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 14px;
+        padding: 8px 12px;
+        background: rgba(17, 24, 39, 0.72);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+      }
+
+      .snapshot-bar label {
+        font-size: 0.76rem;
+        color: var(--text-muted);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .snapshot-select {
+        background: var(--bg-card-soft);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 5px 10px;
+        font: inherit;
+        font-size: 0.8rem;
+        font-weight: 600;
+        outline: none;
+      }
+
+      /* Alert / Banner */
+      .banner {
+        border-radius: 14px;
+        padding: 11px 14px;
+        font-size: 0.82rem;
+        margin-bottom: 14px;
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        border: 1px solid transparent;
+      }
+
+      .banner-warn {
+        background: rgba(251, 191, 36, 0.1);
+        border-color: rgba(251, 191, 36, 0.28);
+        color: #fde68a;
+      }
+
+      .banner-error {
+        background: rgba(251, 113, 133, 0.12);
+        border-color: rgba(251, 113, 133, 0.3);
+        color: #fecdd3;
+      }
+
+      .banner-info {
+        background: rgba(56, 189, 248, 0.1);
+        border-color: rgba(56, 189, 248, 0.25);
+        color: #bae6fd;
+      }
+
+      /* Cards grid */
+      .metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .card {
+        background: linear-gradient(180deg, var(--bg-card) 0%, #0e1626 100%);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 16px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+      }
+
+      .card-full {
+        grid-column: 1 / -1;
+      }
+
+      .card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+
+      .card-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+
+      .card-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        flex-shrink: 0;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px 8px;
+        border-radius: 999px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+      }
+
+      .badge-green {
+        background: rgba(52, 211, 153, 0.14);
+        color: var(--green);
+      }
+
+      .badge-amber {
+        background: rgba(251, 191, 36, 0.14);
+        color: var(--amber);
+      }
+
+      .badge-rose {
+        background: rgba(251, 113, 133, 0.14);
+        color: var(--rose);
+      }
+
+      .badge-cyan {
+        background: rgba(56, 189, 248, 0.14);
+        color: var(--cyan);
+      }
+
+      .badge-indigo {
+        background: rgba(129, 140, 248, 0.16);
+        color: #a5b4fc;
+      }
+
+      .big-value {
+        font-size: 1.9rem;
+        font-weight: 750;
+        letter-spacing: -0.03em;
+        line-height: 1.1;
+      }
+
+      .big-unit {
+        font-size: 0.88rem;
+        font-weight: 500;
+        color: var(--text-muted);
+        margin-left: 3px;
+      }
+
+      .sub-line {
+        margin-top: 6px;
+        font-size: 0.78rem;
+        color: var(--text-muted);
+      }
+
+      /* Mini bar chart */
+      .spark-bars {
+        margin-top: 12px;
+        height: 44px;
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        align-items: end;
+        gap: 5px;
+      }
+
+      .spark-col {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        height: 100%;
+        justify-content: flex-end;
+      }
+
+      .spark-bar {
+        width: 100%;
+        min-height: 4px;
+        border-radius: 5px;
+        background: rgba(148, 163, 184, 0.2);
+        transition: height 0.25s ease;
+      }
+
+      .spark-day {
+        font-size: 0.62rem;
+        color: var(--text-dim);
+      }
+
+      /* Progress bar */
+      .progress-track {
+        margin-top: 10px;
+        height: 8px;
+        width: 100%;
+        border-radius: 999px;
+        background: rgba(148, 163, 184, 0.15);
+        overflow: hidden;
+      }
+
+      .progress-fill {
+        height: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #38bdf8, #34d399);
+        width: 0%;
+        transition: width 0.35s ease;
+      }
+
+      /* Sleep stages */
+      .sleep-top {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .sleep-segments {
+        display: flex;
+        height: 10px;
+        width: 100%;
+        border-radius: 999px;
+        overflow: hidden;
+        background: rgba(148, 163, 184, 0.14);
+        margin: 14px 0 10px;
+        gap: 2px;
+      }
+
+      .seg-deep {
+        background: #6366f1;
+      }
+      .seg-rem {
+        background: #c084fc;
+      }
+      .seg-light {
+        background: #38bdf8;
+      }
+      .seg-awake {
+        background: #fbbf24;
+      }
+
+      .sleep-legend {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .legend-item {
+        background: rgba(255, 255, 255, 0.025);
+        border: 1px solid rgba(148, 163, 184, 0.08);
+        border-radius: 10px;
+        padding: 7px 8px;
+      }
+
+      .legend-label {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 0.68rem;
+        color: var(--text-muted);
+      }
+
+      .legend-swatch {
+        width: 7px;
+        height: 7px;
+        border-radius: 2px;
+      }
+
+      .legend-val {
+        font-size: 0.84rem;
+        font-weight: 700;
+        margin-top: 2px;
+      }
+
+      /* Workouts 7d stats */
+      .stat-pills {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        margin-top: 12px;
+      }
+
+      .stat-pill {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(148, 163, 184, 0.09);
+        border-radius: 12px;
+        padding: 10px;
+      }
+
+      .stat-pill-label {
+        font-size: 0.68rem;
+        color: var(--text-muted);
+      }
+
+      .stat-pill-val {
+        font-size: 0.96rem;
+        font-weight: 700;
+        margin-top: 2px;
+      }
+
+      /* Recent activities list */
+      .activities-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .activity-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.028);
+        border: 1px solid rgba(148, 163, 184, 0.09);
+      }
+
+      .activity-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.15rem;
+        background: rgba(56, 189, 248, 0.12);
+        flex-shrink: 0;
+      }
+
+      .activity-body {
+        min-width: 0;
+        flex: 1;
+      }
+
+      .activity-name {
+        font-size: 0.92rem;
+        font-weight: 650;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .activity-date {
+        font-size: 0.74rem;
+        color: var(--text-muted);
+        margin-top: 1px;
+      }
+
+      .activity-metrics {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 6px;
+        font-size: 0.75rem;
+        color: #cbd5e1;
+      }
+
+      .activity-chip {
+        background: rgba(148, 163, 184, 0.1);
+        padding: 2px 7px;
+        border-radius: 6px;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 22px 12px;
+        color: var(--text-muted);
+        font-size: 0.85rem;
+      }
+
+      /* Settings modal */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(3, 7, 18, 0.74);
+        backdrop-filter: blur(6px);
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        padding: 16px;
+        z-index: 50;
+      }
+
+      .modal-sheet {
+        width: 100%;
+        max-width: 508px;
+        background: #111827;
+        border: 1px solid var(--border-strong);
+        border-radius: 24px;
+        padding: 20px;
+        box-shadow: var(--shadow);
+      }
+
+      .modal-sheet h2 {
+        font-size: 1.05rem;
+        margin-bottom: 6px;
+      }
+
+      .modal-sheet p {
+        font-size: 0.82rem;
+        color: var(--text-muted);
+        margin-bottom: 14px;
+      }
+
+      .field-label {
+        display: block;
+        font-size: 0.76rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        margin-bottom: 6px;
+      }
+
+      .text-input {
+        width: 100%;
+        padding: 11px 12px;
+        border-radius: 12px;
+        border: 1px solid var(--border-strong);
+        background: #090d16;
+        color: var(--text);
+        font: inherit;
+        font-size: 0.86rem;
+        outline: none;
+        margin-bottom: 14px;
+      }
+
+      .text-input:focus {
+        border-color: var(--cyan);
+      }
+
+      .modal-actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .user-pill {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--border);
+        margin-bottom: 14px;
+      }
+
+      .user-pill img {
+        width: 34px;
+        height: 34px;
+        border-radius: 999px;
+      }
+
+      .user-pill-email {
+        font-size: 0.82rem;
+        color: var(--text-muted);
+        word-break: break-all;
+      }
+
+      /* Toast */
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: calc(20px + env(safe-area-inset-bottom));
+        transform: translateX(-50%) translateY(16px);
+        background: #1e293b;
+        color: var(--text);
+        border: 1px solid var(--border-strong);
+        padding: 10px 16px;
+        border-radius: 999px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        box-shadow: var(--shadow);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease, transform 0.2s ease;
+        z-index: 60;
+        max-width: calc(100vw - 32px);
+        text-align: center;
+      }
+
+      .toast.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+
+      @media (max-width: 380px) {
+        .metrics-grid {
+          grid-template-columns: 1fr;
+        }
+        .sleep-legend {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <main class="app-shell">
+      <!-- Vista de inicio de sesión -->
+      <section id="authView" class="auth-view">
+        <div class="auth-card">
+          <div class="brand-logo">
+            <img src="./icon.svg" alt="Garmin Pulse" />
+          </div>
+          <h1>Garmin Pulse</h1>
+          <p>
+            Panel móvil privado para tu HRV nocturno, sueño, pasos diarios y
+            entrenamientos de los últimos 7 días.
+          </p>
+          <button id="loginBtn" class="btn btn-google" type="button">
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                fill="#4285F4"
+                d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.56-5.15 3.56-8.65z"
+              />
+              <path
+                fill="#34A853"
+                d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.44 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.95H1.28v3.1A12 12 0 0 0 12 24z"
+              />
+              <path
+                fill="#FBBC05"
+                d="M5.28 14.29A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.38-2.29V6.61H1.28A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.39l4-3.1z"
+              />
+              <path
+                fill="#EA4335"
+                d="M12 4.76c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.61l4 3.1C6.23 6.87 8.88 4.76 12 4.76z"
+              />
+            </svg>
+            Continuar con Google
+          </button>
+          <p
+            id="authError"
+            class="sub-line hidden"
+            style="color: var(--rose); margin-top: 14px"
+          ></p>
+        </div>
+      </section>
+
+      <!-- Panel principal -->
+      <section id="dashboardView" class="hidden">
+        <header class="topbar">
+          <div class="brand-inline">
+            <img src="./icon.svg" alt="Garmin Pulse" />
+            <div class="brand-text">
+              <h1>Garmin Pulse</h1>
+              <div id="lastSyncText" class="sync-meta">Sin sincronizar todavía</div>
+            </div>
+          </div>
+          <div class="topbar-actions">
+            <button id="syncBtn" class="btn btn-primary" type="button">
+              <svg
+                id="syncIcon"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                <polyline points="21 3 21 9 15 9" />
+              </svg>
+              <span id="syncBtnLabel">Sincronizar</span>
+            </button>
+            <button
+              id="settingsBtn"
+              class="btn btn-icon"
+              type="button"
+              aria-label="Configuración"
+              title="Configuración y cuenta"
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <circle cx="12" cy="12" r="3" />
+                <path
+                  d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
+                />
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="snapshot-bar">
+          <label for="snapshotSelect">
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <rect x="3" y="4" width="18" height="18" rx="2" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" />
+              <line x1="3" y1="10" x2="21" y2="10" />
+            </svg>
+            Snapshot diario
+          </label>
+          <select id="snapshotSelect" class="snapshot-select tnum">
+            <option value="">Hoy</option>
+          </select>
+        </div>
+
+        <div id="statusBanner" class="banner hidden"></div>
+
+        <div class="metrics-grid">
+          <!-- 1. HRV Nocturno -->
+          <article class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <span class="card-dot" style="background: var(--green)"></span>
+                HRV nocturno
+              </div>
+              <span id="hrvStatusBadge" class="badge badge-cyan">—</span>
+            </div>
+            <div class="big-value tnum">
+              <span id="hrvValue">—</span><span class="big-unit">ms</span>
+            </div>
+            <div id="hrvSub" class="sub-line tnum">Media 7d: —</div>
+            <div id="hrvSpark" class="spark-bars" aria-label="HRV últimos 7 días"></div>
+          </article>
+
+          <!-- 2. Pasos de hoy -->
+          <article class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <span class="card-dot" style="background: var(--cyan)"></span>
+                Pasos hoy
+              </div>
+              <span id="stepsPctBadge" class="badge badge-cyan tnum">0%</span>
+            </div>
+            <div id="stepsValue" class="big-value tnum">—</div>
+            <div id="stepsGoalText" class="sub-line tnum">Meta: 10,000</div>
+            <div class="progress-track">
+              <div id="stepsProgressFill" class="progress-fill"></div>
+            </div>
+            <div id="stepsSpark" class="spark-bars" aria-label="Pasos últimos 7 días"></div>
+          </article>
+
+          <!-- 3. Último sueño -->
+          <article class="card card-full">
+            <div class="card-header">
+              <div class="card-title">
+                <span class="card-dot" style="background: var(--indigo)"></span>
+                Último sueño
+              </div>
+              <span id="sleepScoreBadge" class="badge badge-indigo tnum">Score —</span>
+            </div>
+            <div class="sleep-top">
+              <div id="sleepDuration" class="big-value tnum">—</div>
+              <div id="sleepDateLabel" class="sub-line tnum">Sin registro</div>
+            </div>
+            <div class="sleep-segments" aria-label="Fases del sueño">
+              <div id="segDeep" class="seg-deep" style="width: 0%"></div>
+              <div id="segRem" class="seg-rem" style="width: 0%"></div>
+              <div id="segLight" class="seg-light" style="width: 0%"></div>
+              <div id="segAwake" class="seg-awake" style="width: 0%"></div>
+            </div>
+            <div class="sleep-legend tnum">
+              <div class="legend-item">
+                <div class="legend-label">
+                  <span class="legend-swatch seg-deep"></span>Profundo
+                </div>
+                <div id="sleepDeepVal" class="legend-val">—</div>
+              </div>
+              <div class="legend-item">
+                <div class="legend-label">
+                  <span class="legend-swatch seg-rem"></span>REM
+                </div>
+                <div id="sleepRemVal" class="legend-val">—</div>
+              </div>
+              <div class="legend-item">
+                <div class="legend-label">
+                  <span class="legend-swatch seg-light"></span>Ligero
+                </div>
+                <div id="sleepLightVal" class="legend-val">—</div>
+              </div>
+              <div class="legend-item">
+                <div class="legend-label">
+                  <span class="legend-swatch seg-awake"></span>Despierto
+                </div>
+                <div id="sleepAwakeVal" class="legend-val">—</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 4. Entrenamientos últimos 7 días -->
+          <article class="card card-full">
+            <div class="card-header">
+              <div class="card-title">
+                <span class="card-dot" style="background: var(--amber)"></span>
+                Entrenamientos (7 días)
+              </div>
+              <span id="workoutsRangeBadge" class="badge badge-amber tnum">7d</span>
+            </div>
+            <div class="big-value tnum">
+              <span id="workoutsCount">0</span>
+              <span class="big-unit">sesiones</span>
+            </div>
+            <div class="stat-pills tnum">
+              <div class="stat-pill">
+                <div class="stat-pill-label">Distancia</div>
+                <div id="workoutsDistance" class="stat-pill-val">0 km</div>
+              </div>
+              <div class="stat-pill">
+                <div class="stat-pill-label">Tiempo total</div>
+                <div id="workoutsTime" class="stat-pill-val">0m</div>
+              </div>
+              <div class="stat-pill">
+                <div class="stat-pill-label">Calorías</div>
+                <div id="workoutsCalories" class="stat-pill-val">0 kcal</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 5. Actividades recientes -->
+          <article class="card card-full">
+            <div class="card-header">
+              <div class="card-title">
+                <span class="card-dot" style="background: var(--teal)"></span>
+                Actividades recientes
+              </div>
+              <span id="activitiesCountBadge" class="badge badge-cyan tnum">0</span>
+            </div>
+            <div id="activitiesList" class="activities-list">
+              <div class="empty-state">
+                Pulsa <strong>Sincronizar</strong> para cargar tus entrenamientos de Garmin.
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <!-- Modal de configuración y cuenta -->
+    <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-sheet">
+        <h2>Configuración</h2>
+        <p>Cuenta conectada y URL del backend de Cloudflare Workers.</p>
+
+        <div class="user-pill">
+          <img id="userAvatar" src="./icon.svg" alt="Avatar" />
+          <div>
+            <div id="userName" style="font-size: 0.9rem; font-weight: 650">—</div>
+            <div id="userEmail" class="user-pill-email">—</div>
+          </div>
+        </div>
+
+        <label class="field-label" for="workerUrlInput">URL del Cloudflare Worker</label>
+        <input
+          id="workerUrlInput"
+          class="text-input"
+          type="url"
+          placeholder="https://garmin-proxy.tu-subdominio.workers.dev"
+          autocomplete="off"
+          spellcheck="false"
+        />
+
+        <div class="modal-actions">
+          <button id="logoutBtn" class="btn btn-ghost" type="button" style="color: var(--rose)">
+            Cerrar sesión
+          </button>
+          <div style="display: flex; gap: 8px">
+            <button id="closeSettingsBtn" class="btn btn-ghost" type="button">
+              Cancelar
+            </button>
+            <button id="saveSettingsBtn" class="btn btn-primary" type="button">
+              Guardar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+      import {
+        getAuth,
+        GoogleAuthProvider,
+        signInWithPopup,
+        signInWithRedirect,
+        getRedirectResult,
+        signOut,
+        onAuthStateChanged,
+      } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+      import {
+        getFirestore,
+        doc,
+        getDoc,
+        setDoc,
+        collection,
+        query,
+        orderBy,
+        limit,
+        getDocs,
+        documentId,
+        serverTimestamp,
+      } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+      // Configuración de Firebase solicitada
+      const firebaseConfig = {
+        apiKey: "AIzaSyCML7_guls6M0TU6DaAQcg83v6ogVHv1NU",
+        authDomain: "garmingemini-a9698.firebaseapp.com",
+        projectId: "garmingemini-a9698",
+      };
+
+      // URL pública de Cloudflare Workers (también editable en el botón de ajustes)
+      const DEFAULT_WORKER_URL = "https://garmin-proxy.k25daniel.workers.dev";
+      const WORKER_URL_STORAGE_KEY = "garmin_pulse_worker_url";
+
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+      const db = getFirestore(app);
+      const googleProvider = new GoogleAuthProvider();
+      googleProvider.setCustomParameters({ prompt: "select_account" });
+
+      // Referencias del DOM
+      const authView = document.getElementById("authView");
+      const dashboardView = document.getElementById("dashboardView");
+      const loginBtn = document.getElementById("loginBtn");
+      const authError = document.getElementById("authError");
+      const syncBtn = document.getElementById("syncBtn");
+      const syncIcon = document.getElementById("syncIcon");
+      const syncBtnLabel = document.getElementById("syncBtnLabel");
+      const lastSyncText = document.getElementById("lastSyncText");
+      const snapshotSelect = document.getElementById("snapshotSelect");
+      const statusBanner = document.getElementById("statusBanner");
+
+      const settingsBtn = document.getElementById("settingsBtn");
+      const settingsModal = document.getElementById("settingsModal");
+      const closeSettingsBtn = document.getElementById("closeSettingsBtn");
+      const saveSettingsBtn = document.getElementById("saveSettingsBtn");
+      const logoutBtn = document.getElementById("logoutBtn");
+      const workerUrlInput = document.getElementById("workerUrlInput");
+      const userAvatar = document.getElementById("userAvatar");
+      const userName = document.getElementById("userName");
+      const userEmail = document.getElementById("userEmail");
+      const toastEl = document.getElementById("toast");
+
+      let currentUser = null;
+      let isSyncing = false;
+      let toastTimer = null;
+
+      // Registrar Service Worker para PWA
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
+        });
+      }
+
+      // Manejar retorno de signInWithRedirect (especialmente en iOS PWA)
+      getRedirectResult(auth).catch((err) => {
+        showAuthError(`Error al iniciar sesión: ${err.message}`);
+      });
+
+      function getWorkerUrl() {
+        const saved = localStorage.getItem(WORKER_URL_STORAGE_KEY);
+        return (saved || DEFAULT_WORKER_URL).trim().replace(/\/+$/, "");
+      }
+
+      function isWorkerConfigured(url) {
+        return Boolean(url && !url.includes("TU-SUBDOMINIO"));
+      }
+
+      function getLocalIsoDate(date = new Date()) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+        return `${year}-${month}-${day}`;
+      }
+
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 3200);
+      }
+
+      function showBanner(type, message) {
+        if (!message) {
+          statusBanner.className = "banner hidden";
+          statusBanner.textContent = "";
+          return;
+        }
+        statusBanner.className = `banner banner-${type}`;
+        statusBanner.textContent = message;
+      }
+
+      function showAuthError(message) {
+        authError.textContent = message;
+        authError.classList.remove("hidden");
+      }
+
+      function setSyncLoading(loading) {
+        isSyncing = loading;
+        syncBtn.disabled = loading;
+        syncIcon.classList.toggle("spin", loading);
+        syncBtnLabel.textContent = loading ? "Sincronizando..." : "Sincronizar";
+      }
+
+      // Login con Google (popup con fallback automático a redirect en móviles)
+      loginBtn.addEventListener("click", async () => {
+        authError.classList.add("hidden");
+        loginBtn.disabled = true;
+        try {
+          await signInWithPopup(auth, googleProvider);
+        } catch (err) {
+          if (
+            err.code === "auth/popup-blocked" ||
+            err.code === "auth/operation-not-supported-in-this-environment"
+          ) {
+            await signInWithRedirect(auth, googleProvider);
+            return;
+          }
+          if (err.code !== "auth/popup-closed-by-user") {
+            showAuthError(err.message || "No se pudo iniciar sesión con Google.");
+          }
+        } finally {
+          loginBtn.disabled = false;
+        }
+      });
+
+      logoutBtn.addEventListener("click", async () => {
+        settingsModal.classList.add("hidden");
+        await signOut(auth);
+      });
+
+      settingsBtn.addEventListener("click", () => {
+        workerUrlInput.value = getWorkerUrl();
+        settingsModal.classList.remove("hidden");
+      });
+
+      closeSettingsBtn.addEventListener("click", () => {
+        settingsModal.classList.add("hidden");
+      });
+
+      settingsModal.addEventListener("click", (e) => {
+        if (e.target === settingsModal) settingsModal.classList.add("hidden");
+      });
+
+      saveSettingsBtn.addEventListener("click", () => {
+        const cleaned = workerUrlInput.value.trim().replace(/\/+$/, "");
+        if (!cleaned || !/^https?:\/\//i.test(cleaned)) {
+          showToast("Ingresa una URL válida (https://...)");
+          return;
+        }
+        localStorage.setItem(WORKER_URL_STORAGE_KEY, cleaned);
+        settingsModal.classList.add("hidden");
+        showBanner(null, "");
+        showToast("URL del Worker guardada");
+      });
+
+      snapshotSelect.addEventListener("change", async () => {
+        const selectedDate = snapshotSelect.value;
+        if (!currentUser || !selectedDate) return;
+        await loadSnapshotByDate(currentUser.uid, selectedDate);
+      });
+
+      syncBtn.addEventListener("click", async () => {
+        if (!currentUser || isSyncing) return;
+
+        const workerUrl = getWorkerUrl();
+        if (!isWorkerConfigured(workerUrl)) {
+          showBanner(
+            "warn",
+            "Configura primero la URL de tu Cloudflare Worker desde el ícono de ajustes (arriba a la derecha)."
+          );
+          workerUrlInput.value = workerUrl;
+          settingsModal.classList.remove("hidden");
+          return;
+        }
+
+        setSyncLoading(true);
+        showBanner(null, "");
+
+        try {
+          const today = getLocalIsoDate();
+          const idToken = await currentUser.getIdToken();
+
+          const response = await fetch(
+            `${workerUrl}/api/garmin/sync?date=${encodeURIComponent(today)}`,
+            {
+              method: "GET",
+              headers: {
+                Authorization: `Bearer ${idToken}`,
+                Accept: "application/json",
+              },
+            }
+          );
+
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok) {
+            throw new Error(data.error || `Error del Worker (HTTP ${response.status})`);
+          }
+
+          const snapshotDate = data.date || today;
+          const snapshotRef = doc(
+            db,
+            "users",
+            currentUser.uid,
+            "snapshots",
+            snapshotDate
+          );
+
+          await setDoc(
+            snapshotRef,
+            {
+              ...data,
+              updatedAt: serverTimestamp(),
+            },
+            { merge: true }
+          );
+
+          renderSnapshot(data);
+          await refreshSnapshotList(currentUser.uid, snapshotDate);
+
+          if (data.errors) {
+            const failedKeys = Object.keys(data.errors).join(", ");
+            showBanner(
+              "warn",
+              `Sincronización parcial: Garmin devolvió un aviso en [${failedKeys}].`
+            );
+          }
+
+          showToast(`Snapshot ${snapshotDate} guardado`);
+        } catch (err) {
+          showBanner("error", err.message || "Error al sincronizar con Garmin.");
+        } finally {
+          setSyncLoading(false);
+        }
+      });
+
+      // Observador de sesión de Firebase Auth
+      onAuthStateChanged(auth, async (user) => {
+        currentUser = user;
+
+        if (!user) {
+          authView.classList.remove("hidden");
+          dashboardView.classList.add("hidden");
+          return;
+        }
+
+        authView.classList.add("hidden");
+        dashboardView.classList.remove("hidden");
+
+        userName.textContent = user.displayName || "Usuario";
+        userEmail.textContent = user.email || "";
+        userAvatar.src = user.photoURL || "./icon.svg";
+
+        if (!isWorkerConfigured(getWorkerUrl())) {
+          showBanner(
+            "info",
+            "Configura la URL de tu Cloudflare Worker en el botón de ajustes para activar la sincronización."
+          );
+        } else {
+          showBanner(null, "");
+        }
+
+        await loadInitialSnapshots(user.uid);
+      });
+
+      async function loadInitialSnapshots(uid) {
+        try {
+          const today = getLocalIsoDate();
+          const dates = await refreshSnapshotList(uid, today);
+
+          const todayRef = doc(db, "users", uid, "snapshots", today);
+          const todaySnap = await getDoc(todayRef);
+
+          if (todaySnap.exists()) {
+            snapshotSelect.value = today;
+            renderSnapshot(todaySnap.data());
+            return;
+          }
+
+          if (dates.length > 0) {
+            snapshotSelect.value = dates[0];
+            await loadSnapshotByDate(uid, dates[0]);
+            return;
+          }
+
+          lastSyncText.textContent = "Aún no hay snapshots en Firestore";
+        } catch (err) {
+          showBanner(
+            "error",
+            `No se pudo leer Firestore: ${err.message || "verifica firestore.rules"}`
+          );
+        }
+      }
+
+      async function refreshSnapshotList(uid, preferredDate) {
+        const snapshotsCol = collection(db, "users", uid, "snapshots");
+        const q = query(snapshotsCol, orderBy(documentId(), "desc"), limit(14));
+        const snap = await getDocs(q);
+        const dates = snap.docs.map((d) => d.id);
+
+        snapshotSelect.innerHTML = "";
+        if (dates.length === 0) {
+          const opt = document.createElement("option");
+          opt.value = getLocalIsoDate();
+          opt.textContent = `${getLocalIsoDate()} (vacío)`;
+          snapshotSelect.appendChild(opt);
+          return dates;
+        }
+
+        dates.forEach((dateId) => {
+          const opt = document.createElement("option");
+          opt.value = dateId;
+          opt.textContent = formatShortDate(dateId);
+          snapshotSelect.appendChild(opt);
+        });
+
+        if (preferredDate && dates.includes(preferredDate)) {
+          snapshotSelect.value = preferredDate;
+        }
+
+        return dates;
+      }
+
+      async function loadSnapshotByDate(uid, dateId) {
+        try {
+          const snap = await getDoc(doc(db, "users", uid, "snapshots", dateId));
+          if (snap.exists()) {
+            renderSnapshot(snap.data());
+          }
+        } catch (err) {
+          showBanner("error", `Error cargando snapshot ${dateId}: ${err.message}`);
+        }
+      }
+
+      // Renderizado del panel
+      function renderSnapshot(data) {
+        if (!data) return;
+
+        // Última sincronización
+        if (data.syncedAt) {
+          const dt = new Date(data.syncedAt);
+          lastSyncText.textContent = `Actualizado ${dt.toLocaleString("es-ES", {
+            day: "2-digit",
+            month: "short",
+            hour: "2-digit",
+            minute: "2-digit",
+          })}`;
+        } else {
+          lastSyncText.textContent = `Snapshot ${data.date || ""}`;
+        }
+
+        renderHrv(data.hrv, data.hrvDaily || []);
+        renderSteps(data.stepsToday, data.stepsDaily || []);
+        renderSleep(data.sleep);
+        renderWorkouts7d(data.workouts7d, data.range);
+        renderActivities(data.recentActivities || []);
+      }
+
+      function renderHrv(hrv, hrvDaily) {
+        const valEl = document.getElementById("hrvValue");
+        const subEl = document.getElementById("hrvSub");
+        const badgeEl = document.getElementById("hrvStatusBadge");
+
+        valEl.textContent = hrv?.lastNightAvg != null ? Math.round(hrv.lastNightAvg) : "—";
+
+        const weekly = hrv?.weeklyAvg != null ? `${Math.round(hrv.weeklyAvg)} ms` : "—";
+        subEl.textContent = `Media 7d: ${weekly}`;
+
+        const statusInfo = translateHrvStatus(hrv?.status);
+        badgeEl.textContent = statusInfo.label;
+        badgeEl.className = `badge ${statusInfo.cls}`;
+
+        renderSparkBars(
+          document.getElementById("hrvSpark"),
+          hrvDaily.slice(-7).map((d) => ({ date: d.date, value: d.lastNightAvg || 0 })),
+          "#34d399"
+        );
+      }
+
+      function renderSteps(stepsToday, stepsDaily) {
+        const steps = stepsToday?.totalSteps ?? 0;
+        const goal = stepsToday?.stepGoal || 10000;
+        const pct = Math.min(100, Math.round((steps / goal) * 100));
+
+        document.getElementById("stepsValue").textContent = formatNumber(steps);
+        document.getElementById("stepsGoalText").textContent = `Meta: ${formatNumber(goal)}`;
+        document.getElementById("stepsPctBadge").textContent = `${pct}%`;
+        document.getElementById("stepsPctBadge").className =
+          pct >= 100 ? "badge badge-green tnum" : "badge badge-cyan tnum";
+        document.getElementById("stepsProgressFill").style.width = `${pct}%`;
+
+        renderSparkBars(
+          document.getElementById("stepsSpark"),
+          stepsDaily.slice(-7).map((d) => ({ date: d.date, value: d.totalSteps || 0 })),
+          "#38bdf8"
+        );
+      }
+
+      function renderSleep(sleep) {
+        const durEl = document.getElementById("sleepDuration");
+        const dateEl = document.getElementById("sleepDateLabel");
+        const scoreEl = document.getElementById("sleepScoreBadge");
+
+        if (!sleep || !sleep.totalSeconds) {
+          durEl.textContent = "—";
+          dateEl.textContent = "Sin registro";
+          scoreEl.textContent = "Score —";
+          setSleepSegments(0, 0, 0, 0);
+          return;
+        }
+
+        durEl.textContent = formatDurationHm(sleep.totalSeconds);
+        dateEl.textContent = sleep.date ? formatShortDate(sleep.date) : "";
+        scoreEl.textContent =
+          sleep.score != null ? `Score ${Math.round(sleep.score)}` : "Registrado";
+
+        const deep = sleep.deepSeconds || 0;
+        const rem = sleep.remSeconds || 0;
+        const light = sleep.lightSeconds || 0;
+        const awake = sleep.awakeSeconds || 0;
+        setSleepSegments(deep, rem, light, awake);
+      }
+
+      function setSleepSegments(deep, rem, light, awake) {
+        const total = Math.max(1, deep + rem + light + awake);
+        document.getElementById("segDeep").style.width = `${(deep / total) * 100}%`;
+        document.getElementById("segRem").style.width = `${(rem / total) * 100}%`;
+        document.getElementById("segLight").style.width = `${(light / total) * 100}%`;
+        document.getElementById("segAwake").style.width = `${(awake / total) * 100}%`;
+
+        document.getElementById("sleepDeepVal").textContent = deep ? formatDurationHm(deep) : "—";
+        document.getElementById("sleepRemVal").textContent = rem ? formatDurationHm(rem) : "—";
+        document.getElementById("sleepLightVal").textContent = light ? formatDurationHm(light) : "—";
+        document.getElementById("sleepAwakeVal").textContent = awake ? formatDurationHm(awake) : "—";
+      }
+
+      function renderWorkouts7d(workouts, range) {
+        const count = workouts?.count ?? 0;
+        const distKm = workouts?.totalDistanceKm ?? 0;
+        const duration = workouts?.totalDurationSeconds ?? 0;
+        const calories = workouts?.totalCalories ?? 0;
+
+        document.getElementById("workoutsCount").textContent = String(count);
+        document.getElementById("workoutsDistance").textContent = `${distKm} km`;
+        document.getElementById("workoutsTime").textContent = formatDurationHm(duration);
+        document.getElementById("workoutsCalories").textContent = `${formatNumber(calories)} kcal`;
+
+        const rangeBadge = document.getElementById("workoutsRangeBadge");
+        rangeBadge.textContent =
+          range?.startDate && range?.endDate
+            ? `${range.startDate.slice(5)} → ${range.endDate.slice(5)}`
+            : "Últimos 7 días";
+      }
+
+      function renderActivities(activities) {
+        const listEl = document.getElementById("activitiesList");
+        document.getElementById("activitiesCountBadge").textContent = String(activities.length);
+
+        if (!activities.length) {
+          listEl.innerHTML =
+            '<div class="empty-state">No hay actividades registradas en los últimos 7 días.</div>';
+          return;
+        }
+
+        listEl.innerHTML = "";
+        activities.forEach((act) => {
+          const item = document.createElement("div");
+          item.className = "activity-item";
+
+          const icon = document.createElement("div");
+          icon.className = "activity-icon";
+          icon.textContent = sportEmoji(act.typeKey);
+
+          const body = document.createElement("div");
+          body.className = "activity-body";
+
+          const name = document.createElement("div");
+          name.className = "activity-name";
+          name.textContent = act.name || "Entrenamiento";
+
+          const date = document.createElement("div");
+          date.className = "activity-date tnum";
+          date.textContent = formatActivityDate(act.startTimeLocal || act.date);
+
+          const chips = document.createElement("div");
+          chips.className = "activity-metrics tnum";
+
+          const metricParts = [];
+          if (act.distanceMeters > 0) {
+            metricParts.push(`${(act.distanceMeters / 1000).toFixed(2)} km`);
+          }
+          if (act.durationSeconds > 0) {
+            metricParts.push(formatDurationHm(act.durationSeconds));
+          }
+          if (act.averageHR != null) {
+            metricParts.push(`${Math.round(act.averageHR)} bpm`);
+          }
+          if (act.calories > 0) {
+            metricParts.push(`${Math.round(act.calories)} kcal`);
+          }
+
+          metricParts.forEach((txt) => {
+            const chip = document.createElement("span");
+            chip.className = "activity-chip";
+            chip.textContent = txt;
+            chips.appendChild(chip);
+          });
+
+          body.append(name, date, chips);
+          item.append(icon, body);
+          listEl.appendChild(item);
+        });
+      }
+
+      function renderSparkBars(container, items, activeColor) {
+        container.innerHTML = "";
+        const padded = padToSevenDays(items);
+        const maxVal = Math.max(1, ...padded.map((i) => i.value || 0));
+
+        padded.forEach((item, idx) => {
+          const col = document.createElement("div");
+          col.className = "spark-col";
+
+          const bar = document.createElement("div");
+          bar.className = "spark-bar";
+          const pct = item.value > 0 ? Math.max(12, Math.round((item.value / maxVal) * 100)) : 10;
+          bar.style.height = `${pct}%`;
+          if (item.value > 0) {
+            bar.style.background =
+              idx === padded.length - 1 ? activeColor : `${activeColor}66`;
+          }
+
+          const day = document.createElement("span");
+          day.className = "spark-day";
+          day.textContent = item.label;
+
+          col.append(bar, day);
+          container.appendChild(col);
+        });
+      }
+
+      function padToSevenDays(items) {
+        const dayLetters = ["D", "L", "M", "X", "J", "V", "S"];
+        const result = items.slice(-7).map((it) => {
+          let label = "·";
+          if (it.date) {
+            const [y, m, d] = it.date.split("-").map(Number);
+            label = dayLetters[new Date(y, m - 1, d).getDay()];
+          }
+          return { value: it.value || 0, label };
+        });
+
+        while (result.length < 7) {
+          result.unshift({ value: 0, label: "·" });
+        }
+        return result;
+      }
+
+      function translateHrvStatus(status) {
+        const key = String(status || "").toUpperCase();
+        if (key === "BALANCED") return { label: "Equilibrado", cls: "badge-green" };
+        if (key === "UNBALANCED") return { label: "Desequilibrado", cls: "badge-amber" };
+        if (key === "LOW" || key === "POOR") return { label: "Bajo", cls: "badge-rose" };
+        if (key === "HIGH") return { label: "Alto", cls: "badge-cyan" };
+        return { label: status ? status : "Sin datos", cls: "badge-cyan" };
+      }
+
+      function sportEmoji(typeKey = "") {
+        const k = typeKey.toLowerCase();
+        if (k.includes("run")) return "🏃";
+        if (k.includes("cycl") || k.includes("bik")) return "🚴";
+        if (k.includes("swim")) return "🏊";
+        if (k.includes("strength") || k.includes("gym") || k.includes("weight")) return "🏋️";
+        if (k.includes("walk") || k.includes("hik")) return "🥾";
+        if (k.includes("yoga") || k.includes("pilates")) return "🧘";
+        if (k.includes("soccer") || k.includes("football")) return "⚽";
+        return "⚡";
+      }
+
+      function formatDurationHm(seconds) {
+        const totalMin = Math.round((seconds || 0) / 60);
+        const h = Math.floor(totalMin / 60);
+        const m = totalMin % 60;
+        if (h <= 0) return `${m}m`;
+        return `${h}h ${String(m).padStart(2, "0")}m`;
+      }
+
+      function formatNumber(n) {
+        return new Intl.NumberFormat("es-ES").format(Math.round(n || 0));
+      }
+
+      function formatShortDate(isoDate) {
+        if (!isoDate) return "";
+        const [y, m, d] = isoDate.split("-").map(Number);
+        const dt = new Date(y, m - 1, d);
+        return dt.toLocaleDateString("es-ES", {
+          weekday: "short",
+          day: "2-digit",
+          month: "short",
+        });
+      }
+
+      function formatActivityDate(value) {
+        if (!value) return "";
+        const normalized = String(value).replace(" ", "T");
+        const dt = new Date(normalized);
+        if (Number.isNaN(dt.getTime())) return String(value);
+        return dt.toLocaleString("es-ES", {
+          weekday: "short",
+          day: "2-digit",
+          month: "short",
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+      }
+    </script>
+  </body>
+</html>
