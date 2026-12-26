@@ -41,7 +41,7 @@ export default {
           );
         }
 
-        if (!providedToken || !timingSafeEqual(providedToken, env.WIDGET_TOKEN)) {
+        if (!providedToken || !timingSafeEqual(providedToken, env.WIDGET_TOKEN.trim())) {
           return jsonResponse({ error: "Token de widget inválido" }, 401, corsHeaders);
         }
 
@@ -50,8 +50,12 @@ export default {
           ? requestedDate
           : formatIsoDate(new Date());
         const startDate = shiftIsoDate(endDate, -6);
+        const mode = (url.searchParams.get("mode") || "all").trim().toLowerCase();
+        const isSleepOnly = mode === "sleep" || mode === "sueno";
         const forceFresh = url.searchParams.get("fresh") === "1";
-        const cacheKey = `widget_cache_${endDate}`;
+        const cacheKey = isSleepOnly
+          ? `widget_sleep_cache_${endDate}`
+          : `widget_cache_${endDate}`;
 
         if (!forceFresh && env.GARMIN_KV) {
           const cached = await env.GARMIN_KV.get(cacheKey);
@@ -69,39 +73,116 @@ export default {
         }
 
         let garminToken = await getGarminBearerToken(env, false);
-        let results = await fetchAllGarminMetrics(garminToken, startDate, endDate);
-        if (results.hadUnauthorized) {
-          garminToken = await getGarminBearerToken(env, true);
-          results = await fetchAllGarminMetrics(garminToken, startDate, endDate);
+        let full;
+
+        if (isSleepOnly) {
+          let sleepRes = await fetchSleepGarminMetric(garminToken, endDate);
+          if (sleepRes.hadUnauthorized) {
+            garminToken = await getGarminBearerToken(env, true);
+            sleepRes = await fetchSleepGarminMetric(garminToken, endDate);
+          }
+
+          full = buildDashboardSnapshot({
+            endDate,
+            startDate,
+            activitiesRaw: null,
+            sleepRaw: sleepRes.sleep.data,
+            hrvRaw: null,
+            stepsRaw: null,
+            errors: sleepRes.errors,
+          });
+        } else {
+          let results = await fetchAllGarminMetrics(garminToken, startDate, endDate);
+          if (results.hadUnauthorized) {
+            garminToken = await getGarminBearerToken(env, true);
+            results = await fetchAllGarminMetrics(garminToken, startDate, endDate);
+          }
+
+          full = buildDashboardSnapshot({
+            endDate,
+            startDate,
+            activitiesRaw: results.activities.data,
+            sleepRaw: results.sleep.data,
+            hrvRaw: results.hrv.data,
+            stepsRaw: results.steps.data,
+            fitnessAgeRaw: results.fitnessAge?.data ?? null,
+            trainingReadinessRaw: results.trainingReadiness?.data ?? null,
+            dailyWellnessRaw: results.dailyWellness?.data ?? null,
+            errors: results.errors,
+          });
         }
 
-        const full = buildDashboardSnapshot({
-          endDate,
-          startDate,
-          activitiesRaw: results.activities.data,
-          sleepRaw: results.sleep.data,
-          hrvRaw: results.hrv.data,
-          stepsRaw: results.steps.data,
-          errors: results.errors,
-        });
+        const sleepDailyCompact = (full.sleepDaily || []).slice(-7).map((n) => ({
+          date: n.date,
+          totalSeconds: n.totalSeconds,
+          deepSeconds: n.deepSeconds,
+          remSeconds: n.remSeconds,
+          lightSeconds: n.lightSeconds,
+          awakeSeconds: n.awakeSeconds,
+          score: n.score,
+          sleepStartLocal: n.sleepStartLocal,
+          sleepEndLocal: n.sleepEndLocal,
+        }));
 
-        const validSleep7d = (full.sleepDaily || []).filter((n) => (n.totalSeconds || 0) > 0);
+        const stepsDailyCompact = (full.stepsDaily || []).slice(-7).map((d) => ({
+          date: d.date,
+          totalSteps: d.totalSteps,
+          stepGoal: d.stepGoal,
+        }));
+
+        const recentActivitiesCompact = (full.recentActivities || []).slice(0, 5).map((a) => ({
+          id: a.id,
+          name: a.name,
+          typeKey: a.typeKey,
+          date: a.date,
+          startTimeLocal: a.startTimeLocal,
+          distanceMeters: a.distanceMeters,
+          durationSeconds: a.durationSeconds,
+          calories: a.calories,
+          averageHR: a.averageHR,
+        }));
+
+        const validSleep7d = sleepDailyCompact.filter((n) => (n.totalSeconds || 0) > 0);
         const sleepAvg7dSec = validSleep7d.length
           ? Math.round(
               validSleep7d.reduce((acc, n) => acc + n.totalSeconds, 0) / validSleep7d.length
             )
           : null;
+        const scoredSleep7d = validSleep7d.filter((n) => n.score != null);
+        const sleepAvg7dScore = scoredSleep7d.length
+          ? Math.round(
+              scoredSleep7d.reduce((acc, n) => acc + n.score, 0) / scoredSleep7d.length
+            )
+          : null;
 
-        const widgetPayload = {
-          date: full.date,
-          syncedAt: full.syncedAt,
-          hrv: full.hrv,
-          sleep: full.sleep,
-          sleepAvg7dSec,
-          stepsToday: full.stepsToday,
-          workouts7d: full.workouts7d,
-          errors: full.errors,
-        };
+        const widgetPayload = isSleepOnly
+          ? {
+              mode: "sleep",
+              date: full.date,
+              syncedAt: full.syncedAt,
+              sleep: full.sleep,
+              sleepDaily: sleepDailyCompact,
+              sleepAvg7dSec,
+              sleepAvg7dScore,
+              errors: full.errors,
+            }
+          : {
+              date: full.date,
+              syncedAt: full.syncedAt,
+              recovery: full.recovery,
+              dailyWellness: full.dailyWellness,
+              hrv: full.hrv,
+              fitnessAge: full.fitnessAge,
+              sleep: full.sleep,
+              sleepDaily: sleepDailyCompact,
+              sleepAvg7dSec,
+              sleepAvg7dScore,
+              stepsToday: full.stepsToday,
+              stepsDaily: stepsDailyCompact,
+              workouts7d: full.workouts7d,
+              recentActivities: recentActivitiesCompact,
+              errors: full.errors,
+            };
 
         const serialized = JSON.stringify(widgetPayload);
         if (env.GARMIN_KV && !full.errors) {
@@ -181,6 +262,9 @@ export default {
         sleepRaw: results.sleep.data,
         hrvRaw: results.hrv.data,
         stepsRaw: results.steps.data,
+        fitnessAgeRaw: results.fitnessAge?.data ?? null,
+        trainingReadinessRaw: results.trainingReadiness?.data ?? null,
+        dailyWellnessRaw: results.dailyWellness?.data ?? null,
         errors: results.errors,
       });
 
@@ -366,21 +450,69 @@ async function fetchGarminJson(path, bearerToken) {
   }
 }
 
+async function fetchSleepGarminMetric(bearerToken, endDate) {
+  const sleepStartDate = shiftIsoDate(endDate, -13); // 14 días para asegurar última noche + 7d
+  const sleep = await fetchGarminJson(
+    `/sleep-service/sleep/dailySleepSummariesByDate?startDate=${sleepStartDate}&endDate=${endDate}`,
+    bearerToken
+  );
+  const errors = {};
+  if (!sleep.ok) errors.sleep = sleep.error;
+  return { sleep, hadUnauthorized: Boolean(sleep.unauthorized), errors };
+}
+
+async function fetchFitnessAgeMetric(bearerToken, endDate) {
+  let res = await fetchGarminJson(`/fitnessage-service/fitnessage/${endDate}`, bearerToken);
+  if (!res.ok && !res.unauthorized) {
+    const v2 = await fetchGarminJson(`/fitnessage-service/fitnessage/v2/${endDate}`, bearerToken);
+    if (v2.ok || v2.unauthorized) {
+      res = v2;
+    }
+  }
+  return res;
+}
+
+async function fetchTrainingReadinessMetric(bearerToken, endDate) {
+  return fetchGarminJson(`/metrics-service/metrics/trainingreadiness/${endDate}`, bearerToken);
+}
+
+async function fetchDailyWellnessMetric(bearerToken, startDate, endDate) {
+  let res = await fetchGarminJson(
+    `/usersummary-service/usersummary/daily?calendarDate=${endDate}`,
+    bearerToken
+  );
+  if (!res.ok && !res.unauthorized) {
+    const bb = await fetchGarminJson(
+      `/wellness-service/wellness/bodyBattery/reports/daily?startDate=${startDate}&endDate=${endDate}`,
+      bearerToken
+    );
+    if (bb.ok || bb.unauthorized) {
+      res = bb;
+    }
+  }
+  return res;
+}
+
 async function fetchAllGarminMetrics(bearerToken, startDate, endDate) {
   const sleepStartDate = shiftIsoDate(endDate, -27); // 28 días para análisis histórico de sueño
+  const activitiesStartDate = shiftIsoDate(endDate, -29); // 30 días para mostrar siempre últimos entrenos
   const endpoints = {
-    activities: `/activitylist-service/activities/search/activities?start=0&limit=30&startDate=${startDate}&endDate=${endDate}`,
+    activities: `/activitylist-service/activities/search/activities?start=0&limit=30&startDate=${activitiesStartDate}&endDate=${endDate}`,
     sleep: `/sleep-service/sleep/dailySleepSummariesByDate?startDate=${sleepStartDate}&endDate=${endDate}`,
     hrv: `/hrv-service/hrv/daily/${startDate}/${endDate}`,
     steps: `/usersummary-service/stats/steps/daily/${startDate}/${endDate}`,
   };
 
-  const [activities, sleep, hrv, steps] = await Promise.all([
-    fetchGarminJson(endpoints.activities, bearerToken),
-    fetchGarminJson(endpoints.sleep, bearerToken),
-    fetchGarminJson(endpoints.hrv, bearerToken),
-    fetchGarminJson(endpoints.steps, bearerToken),
-  ]);
+  const [activities, sleep, hrv, steps, fitnessAge, trainingReadiness, dailyWellness] =
+    await Promise.all([
+      fetchGarminJson(endpoints.activities, bearerToken),
+      fetchGarminJson(endpoints.sleep, bearerToken),
+      fetchGarminJson(endpoints.hrv, bearerToken),
+      fetchGarminJson(endpoints.steps, bearerToken),
+      fetchFitnessAgeMetric(bearerToken, endDate),
+      fetchTrainingReadinessMetric(bearerToken, endDate),
+      fetchDailyWellnessMetric(bearerToken, startDate, endDate),
+    ]);
 
   const hadUnauthorized = [activities, sleep, hrv, steps].some((r) => r.unauthorized);
   const errors = {};
@@ -390,7 +522,213 @@ async function fetchAllGarminMetrics(bearerToken, startDate, endDate) {
   if (!hrv.ok) errors.hrv = hrv.error;
   if (!steps.ok) errors.steps = steps.error;
 
-  return { activities, sleep, hrv, steps, hadUnauthorized, errors };
+  return {
+    activities,
+    sleep,
+    hrv,
+    steps,
+    fitnessAge,
+    trainingReadiness,
+    dailyWellness,
+    hadUnauthorized,
+    errors,
+  };
+}
+
+function normalizeDailyWellness(raw, endDate, latestSleep) {
+  let entry = null;
+  if (Array.isArray(raw)) {
+    entry =
+      raw.find((item) => (item.date || item.calendarDate) === endDate) ||
+      raw.at(-1) ||
+      null;
+  } else if (raw && typeof raw === "object") {
+    entry = raw;
+  }
+
+  const bodyBattery = toNumberOrNull(
+    entry?.bodyBatteryMostRecentValue ??
+      entry?.bodyBatteryHighestValue ??
+      entry?.charged
+  );
+  const bodyBatteryHigh = toNumberOrNull(entry?.bodyBatteryHighestValue);
+  const bodyBatteryLow = toNumberOrNull(entry?.bodyBatteryLowestValue);
+  const stressAvg = toNumberOrNull(entry?.averageStressLevel);
+  const restingHeartRate = toNumberOrNull(
+    entry?.restingHeartRate ?? latestSleep?.restingHeartRate ?? latestSleep?.avgHeartRate
+  );
+  const avgRespiration = toNumberOrNull(
+    entry?.avgWakingRespirationValue ?? latestSleep?.avgRespiration
+  );
+
+  if (
+    bodyBattery == null &&
+    stressAvg == null &&
+    restingHeartRate == null &&
+    avgRespiration == null
+  ) {
+    return null;
+  }
+
+  return {
+    date: entry?.calendarDate || entry?.date || endDate,
+    bodyBattery,
+    bodyBatteryHigh,
+    bodyBatteryLow,
+    stressAvg,
+    restingHeartRate,
+    avgRespiration,
+  };
+}
+
+function buildRecoverySummary({
+  endDate,
+  trainingReadinessRaw,
+  hrv,
+  sleep,
+  dailyWellness,
+  activities7d,
+}) {
+  // 1. Intentar leer Training Readiness oficial de Garmin si existe
+  const trEntry = Array.isArray(trainingReadinessRaw)
+    ? trainingReadinessRaw.find((r) => r && r.score != null) || trainingReadinessRaw[0]
+    : trainingReadinessRaw && typeof trainingReadinessRaw === "object"
+      ? trainingReadinessRaw
+      : null;
+
+  const garminScore = toNumberOrNull(trEntry?.score ?? trEntry?.trainingReadinessScore);
+  const recoveryTimeMin = toNumberOrNull(trEntry?.recoveryTime);
+  const recoveryTimeHours =
+    recoveryTimeMin != null
+      ? round1(recoveryTimeMin > 100 ? recoveryTimeMin / 60 : recoveryTimeMin)
+      : null;
+
+  // 2. Calcular componentes de Recovery a partir de HRV, Sueño, Bienestar y Carga 48h
+  let weightedSum = 0;
+  let totalWeight = 0;
+
+  // HRV (38%)
+  if (hrv && (hrv.lastNightAvg != null || hrv.status)) {
+    const status = String(hrv.status || "").toUpperCase();
+    let hrvScore = 72;
+    if (status === "HIGH") hrvScore = 92;
+    else if (status === "BALANCED") hrvScore = 84;
+    else if (status === "UNBALANCED") hrvScore = 54;
+    else if (status === "LOW" || status === "POOR") hrvScore = 34;
+
+    if (hrv.lastNightAvg != null && hrv.weeklyAvg != null && hrv.weeklyAvg > 0) {
+      const ratio = hrv.lastNightAvg / hrv.weeklyAvg;
+      hrvScore += Math.max(-18, Math.min(12, (ratio - 1) * 85));
+    }
+    hrvScore = Math.max(15, Math.min(100, hrvScore));
+    weightedSum += hrvScore * 0.38;
+    totalWeight += 0.38;
+  }
+
+  // Sueño (38%)
+  if (sleep && (sleep.score != null || (sleep.totalSeconds || 0) > 0)) {
+    let sleepScore =
+      sleep.score != null
+        ? sleep.score
+        : Math.min(100, Math.max(25, ((sleep.totalSeconds || 0) / (7.5 * 3600)) * 86));
+    sleepScore = Math.max(15, Math.min(100, sleepScore));
+    weightedSum += sleepScore * 0.38;
+    totalWeight += 0.38;
+  }
+
+  // Body Battery / Estrés sueño (14%)
+  if (dailyWellness?.bodyBattery != null) {
+    weightedSum += Math.max(5, Math.min(100, dailyWellness.bodyBattery)) * 0.14;
+    totalWeight += 0.14;
+  } else if (sleep?.avgSleepStress != null) {
+    const stressScore = Math.max(20, Math.min(98, 105 - sleep.avgSleepStress * 1.5));
+    weightedSum += stressScore * 0.14;
+    totalWeight += 0.14;
+  }
+
+  // Carga reciente últimas 48h (10%)
+  const cutoff48h = shiftIsoDate(endDate, -1);
+  const recent48h = (activities7d || []).filter((a) => a.date && a.date >= cutoff48h);
+  const recent48hMin = Math.round(
+    recent48h.reduce((acc, a) => acc + (a.durationSeconds || 0), 0) / 60
+  );
+  const loadScore = Math.max(35, Math.min(96, 94 - recent48hMin * 0.28));
+  if (totalWeight > 0) {
+    weightedSum += loadScore * 0.1;
+    totalWeight += 0.1;
+  }
+
+  const computedScore = totalWeight > 0 ? Math.round(weightedSum / totalWeight) : null;
+  const finalScore = garminScore != null ? Math.round(garminScore) : computedScore;
+
+  if (finalScore == null) return null;
+
+  let zone = "low";
+  let label = "Baja";
+  let recommendation =
+    "Recuperación baja: prioriza descanso activo, hidratación y dormir temprano hoy.";
+  if (finalScore >= 75) {
+    zone = "optimal";
+    label = "Óptima";
+    recommendation =
+      "Cuerpo bien recuperado: buen día para entrenar fuerte, series o sesión exigente.";
+  } else if (finalScore >= 55) {
+    zone = "good";
+    label = "Buena";
+    recommendation =
+      "Buena disponibilidad: ideal para entrenamiento moderado, rodaje o fuerza controlada.";
+  } else if (finalScore >= 40) {
+    zone = "moderate";
+    label = "Moderada";
+    recommendation =
+      "Recuperación moderada: mantén intensidad suave (zona 2), movilidad o técnica.";
+  }
+
+  return {
+    score: Math.max(0, Math.min(100, finalScore)),
+    source: garminScore != null ? "garmin" : "calculated",
+    zone,
+    label,
+    recoveryTimeHours,
+    recent48hSessions: recent48h.length,
+    recent48hMinutes: recent48hMin,
+    recommendation,
+  };
+}
+
+function normalizeFitnessAge(raw, fallbackDate) {
+  if (!raw || typeof raw !== "object") return null;
+  const fitnessAge = toNumberOrNull(raw.fitnessAge ?? raw.currentFitnessAge);
+  const chronologicalAge = toNumberOrNull(raw.chronologicalAge);
+  const achievableFitnessAge = toNumberOrNull(
+    raw.achievableFitnessAge ?? raw.potentialFitnessAge
+  );
+  const previousFitnessAge = toNumberOrNull(raw.previousFitnessAge);
+  const vo2Max = toNumberOrNull(raw.vo2MaxValue ?? raw.vo2Max);
+  const rhr = toNumberOrNull(
+    raw.components?.rhr?.value ??
+      (Array.isArray(raw.factors)
+        ? raw.factors.find((f) => String(f.factorType || "").includes("HEART_RATE"))?.value
+        : null)
+  );
+
+  if (fitnessAge == null && chronologicalAge == null) return null;
+
+  const deltaYears =
+    fitnessAge != null && chronologicalAge != null
+      ? round1(fitnessAge - chronologicalAge)
+      : null;
+
+  return {
+    date: raw.calendarDate || raw.lastUpdated?.slice?.(0, 10) || fallbackDate,
+    fitnessAge: fitnessAge != null ? round1(fitnessAge) : null,
+    chronologicalAge: chronologicalAge != null ? round1(chronologicalAge) : null,
+    achievableFitnessAge: achievableFitnessAge != null ? round1(achievableFitnessAge) : null,
+    previousFitnessAge: previousFitnessAge != null ? round1(previousFitnessAge) : null,
+    deltaYears,
+    vo2Max: vo2Max != null ? round1(vo2Max) : null,
+    rhr,
+  };
 }
 
 function buildDashboardSnapshot({
@@ -400,6 +738,9 @@ function buildDashboardSnapshot({
   sleepRaw,
   hrvRaw,
   stepsRaw,
+  fitnessAgeRaw = null,
+  trainingReadinessRaw = null,
+  dailyWellnessRaw = null,
   errors,
 }) {
   // Normalizar HRV (soporta array directo o { hrvSummaries: [...] })
@@ -560,19 +901,35 @@ function buildDashboardSnapshot({
     ),
   };
 
+  const fitnessAge = normalizeFitnessAge(fitnessAgeRaw, endDate);
+  const dailyWellness = normalizeDailyWellness(dailyWellnessRaw, endDate, latestSleep);
+  const recovery = buildRecoverySummary({
+    endDate,
+    trainingReadinessRaw,
+    hrv: latestHrv,
+    sleep: latestSleep,
+    dailyWellness,
+    activities7d,
+  });
+  const recentActivities =
+    activities7d.length > 0 ? activities7d.slice(0, 15) : normalizedActivities.slice(0, 5);
+
   return {
     date: endDate,
     range: { startDate, endDate },
     syncedAt: new Date().toISOString(),
+    recovery,
+    dailyWellness,
     hrv: latestHrv,
     hrvDaily,
+    fitnessAge,
     sleep: latestSleep,
     sleepDaily,
     sleepHistory,
     stepsToday,
     stepsDaily,
     workouts7d,
-    recentActivities: activities7d.slice(0, 15),
+    recentActivities,
     errors: Object.keys(errors).length > 0 ? errors : null,
   };
 }

@@ -1,4 +1,4 @@
-const CACHE_NAME = "garmin-pulse-v3";
+const CACHE_NAME = "garmin-pulse-v4";
 const SHELL_ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", (event) => {

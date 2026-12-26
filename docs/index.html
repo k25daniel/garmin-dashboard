@@ -469,6 +469,182 @@
         transition: width 0.35s ease;
       }
 
+      /* Recovery Hero Card & Bar */
+      .card-recovery {
+        background: linear-gradient(155deg, #16243d 0%, #10192b 65%, #111c30 100%);
+        border: 1px solid rgba(56, 189, 248, 0.22);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .card-recovery::before {
+        content: "";
+        position: absolute;
+        inset: -40% -20% auto auto;
+        width: 220px;
+        height: 220px;
+        border-radius: 50%;
+        background: radial-gradient(circle, var(--recovery-glow, rgba(52, 211, 153, 0.16)) 0%, transparent 70%);
+        pointer-events: none;
+      }
+
+      .recovery-top {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 2px;
+      }
+
+      .recovery-score-wrap {
+        display: flex;
+        align-items: baseline;
+        gap: 4px;
+      }
+
+      .recovery-score-num {
+        font-size: 2.35rem;
+        font-weight: 800;
+        letter-spacing: -0.04em;
+        line-height: 1;
+      }
+
+      .recovery-score-pct {
+        font-size: 1rem;
+        font-weight: 650;
+        color: var(--text-muted);
+      }
+
+      .recovery-meta {
+        text-align: right;
+        font-size: 0.74rem;
+        color: var(--text-muted);
+      }
+
+      .recovery-meta strong {
+        display: block;
+        color: var(--text);
+        font-size: 0.8rem;
+        font-weight: 650;
+      }
+
+      .recovery-bar-wrap {
+        margin-top: 14px;
+      }
+
+      .recovery-bar-track {
+        position: relative;
+        height: 16px;
+        width: 100%;
+        border-radius: 999px;
+        background: linear-gradient(
+          90deg,
+          rgba(251, 113, 133, 0.22) 0%,
+          rgba(251, 113, 133, 0.22) 39%,
+          rgba(251, 191, 36, 0.22) 40%,
+          rgba(251, 191, 36, 0.22) 69%,
+          rgba(52, 211, 153, 0.22) 70%,
+          rgba(52, 211, 153, 0.24) 100%
+        );
+        border: 1px solid rgba(148, 163, 184, 0.16);
+        overflow: visible;
+      }
+
+      .recovery-bar-fill {
+        height: 100%;
+        width: 0%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #fb7185 0%, #fbbf24 48%, #34d399 100%);
+        transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        box-shadow: 0 0 14px var(--recovery-glow, rgba(52, 211, 153, 0.35));
+      }
+
+      .recovery-bar-thumb {
+        position: absolute;
+        top: 50%;
+        left: 0%;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #f8fafc;
+        border: 3px solid var(--recovery-color, var(--green));
+        transform: translate(-50%, -50%);
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45), 0 0 0 3px rgba(248, 250, 252, 0.12);
+        transition: left 0.55s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+      }
+
+      .recovery-scale {
+        margin-top: 7px;
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.66rem;
+        color: var(--text-dim);
+      }
+
+      .recovery-factors {
+        margin-top: 12px;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .recovery-factor {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(148, 163, 184, 0.1);
+        border-radius: 12px;
+        padding: 8px 10px;
+      }
+
+      .recovery-factor-label {
+        font-size: 0.66rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-dim);
+        font-weight: 650;
+      }
+
+      .recovery-factor-val {
+        margin-top: 2px;
+        font-size: 0.86rem;
+        font-weight: 700;
+        color: var(--text);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .recovery-tip {
+        margin-top: 11px;
+        padding: 9px 11px;
+        border-radius: 12px;
+        background: rgba(15, 23, 42, 0.55);
+        border: 1px solid rgba(148, 163, 184, 0.12);
+        border-left: 3px solid var(--recovery-color, var(--green));
+        font-size: 0.77rem;
+        color: #cbd5e1;
+        line-height: 1.4;
+      }
+
+      .mini-stat-list {
+        margin-top: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .mini-stat-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.74rem;
+        color: var(--text-muted);
+      }
+
+      .mini-stat-row strong {
+        color: var(--text);
+        font-weight: 650;
+      }
+
       /* Sleep stages */
       .sleep-top {
         display: flex;
@@ -1320,9 +1496,112 @@
 
         <div id="statusBanner" class="banner hidden"></div>
 
-        <!-- PÁGINA 1: RESUMEN -->
+        <!-- PÁGINA 1: RESUMEN / INICIO -->
         <div id="overviewPage" class="metrics-grid">
-          <!-- 1. HRV Nocturno -->
+          <!-- 0. Hero: Recovery + Barra de Recuperación -->
+          <article id="recoveryCard" class="card card-full card-recovery">
+            <div class="card-header">
+              <div class="card-title">
+                <span id="recoveryDot" class="card-dot" style="background: var(--green)"></span>
+                Recovery
+              </div>
+              <span id="recoveryBadge" class="badge badge-green">Sin datos</span>
+            </div>
+
+            <div class="recovery-top">
+              <div class="recovery-score-wrap tnum">
+                <span id="recoveryScore" class="recovery-score-num">—</span>
+                <span class="recovery-score-pct">%</span>
+              </div>
+              <div class="recovery-meta tnum">
+                <strong id="recoverySourceLabel">Disponibilidad diaria</strong>
+                <span id="recoveryTimeLabel">Sincroniza para calcular</span>
+              </div>
+            </div>
+
+            <div class="recovery-bar-wrap" aria-label="Barra de recuperación">
+              <div class="recovery-bar-track">
+                <div id="recoveryBarFill" class="recovery-bar-fill"></div>
+                <div id="recoveryBarThumb" class="recovery-bar-thumb"></div>
+              </div>
+              <div class="recovery-scale tnum">
+                <span>0% Baja</span>
+                <span>50% Moderada</span>
+                <span>100% Óptima</span>
+              </div>
+            </div>
+
+            <div class="recovery-factors tnum">
+              <div class="recovery-factor">
+                <div class="recovery-factor-label">HRV nocturno</div>
+                <div id="recFactorHrv" class="recovery-factor-val">—</div>
+              </div>
+              <div class="recovery-factor">
+                <div class="recovery-factor-label">Último sueño</div>
+                <div id="recFactorSleep" class="recovery-factor-val">—</div>
+              </div>
+              <div class="recovery-factor">
+                <div id="recFactorBioLabel" class="recovery-factor-label">Energía / FC</div>
+                <div id="recFactorBio" class="recovery-factor-val">—</div>
+              </div>
+              <div class="recovery-factor">
+                <div class="recovery-factor-label">Carga 48h</div>
+                <div id="recFactorLoad" class="recovery-factor-val">—</div>
+              </div>
+            </div>
+
+            <div id="recoveryTip" class="recovery-tip">
+              Pulsa <strong>Sincronizar</strong> para calcular tu nivel de recuperación de hoy.
+            </div>
+          </article>
+
+          <!-- 1. Pasos de hoy -->
+          <article class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <span class="card-dot" style="background: var(--cyan)"></span>
+                Pasos hoy
+              </div>
+              <span id="stepsPctBadge" class="badge badge-cyan tnum">0%</span>
+            </div>
+            <div id="stepsValue" class="big-value tnum">—</div>
+            <div id="stepsGoalText" class="sub-line tnum">Meta: 10,000</div>
+            <div class="progress-track">
+              <div id="stepsProgressFill" class="progress-fill"></div>
+            </div>
+            <div id="stepsSpark" class="spark-bars" aria-label="Pasos últimos 7 días"></div>
+          </article>
+
+          <!-- 2. Edad Física hoy -->
+          <article class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <span class="card-dot" style="background: var(--teal)"></span>
+                Edad física
+              </div>
+              <span id="fitnessAgeBadge" class="badge badge-cyan tnum">—</span>
+            </div>
+            <div class="big-value tnum">
+              <span id="fitnessAgeValue">—</span><span class="big-unit">años</span>
+            </div>
+            <div id="fitnessAgeSub" class="sub-line tnum">Sincroniza Garmin</div>
+            <div class="mini-stat-list tnum">
+              <div class="mini-stat-row">
+                <span>Edad real</span>
+                <strong id="fitnessAgeReal">—</strong>
+              </div>
+              <div class="mini-stat-row">
+                <span>Alcanzable</span>
+                <strong id="fitnessAgeTarget">—</strong>
+              </div>
+              <div class="mini-stat-row">
+                <span>VO₂ máx</span>
+                <strong id="fitnessAgeVo2">—</strong>
+              </div>
+            </div>
+          </article>
+
+          <!-- 3. HRV Nocturno -->
           <article class="card">
             <div class="card-header">
               <div class="card-title">
@@ -1338,21 +1617,32 @@
             <div id="hrvSpark" class="spark-bars" aria-label="HRV últimos 7 días"></div>
           </article>
 
-          <!-- 2. Pasos de hoy -->
+          <!-- 4. Energía y Biometría -->
           <article class="card">
             <div class="card-header">
               <div class="card-title">
-                <span class="card-dot" style="background: var(--cyan)"></span>
-                Pasos hoy
+                <span class="card-dot" style="background: var(--purple)"></span>
+                <span id="wellnessCardTitle">Biometría</span>
               </div>
-              <span id="stepsPctBadge" class="badge badge-cyan tnum">0%</span>
+              <span id="wellnessBadge" class="badge badge-indigo tnum">—</span>
             </div>
-            <div id="stepsValue" class="big-value tnum">—</div>
-            <div id="stepsGoalText" class="sub-line tnum">Meta: 10,000</div>
+            <div class="big-value tnum">
+              <span id="wellnessMainVal">—</span><span id="wellnessMainUnit" class="big-unit">bpm</span>
+            </div>
+            <div id="wellnessSub" class="sub-line tnum">FC en reposo / energía</div>
             <div class="progress-track">
-              <div id="stepsProgressFill" class="progress-fill"></div>
+              <div id="wellnessBarFill" class="progress-fill" style="background: linear-gradient(90deg, #818cf8, #38bdf8)"></div>
             </div>
-            <div id="stepsSpark" class="spark-bars" aria-label="Pasos últimos 7 días"></div>
+            <div class="mini-stat-list tnum">
+              <div class="mini-stat-row">
+                <span>Respiración</span>
+                <strong id="wellnessResp">—</strong>
+              </div>
+              <div class="mini-stat-row">
+                <span id="wellnessExtraLabel">Estrés sueño</span>
+                <strong id="wellnessExtraVal">—</strong>
+              </div>
+            </div>
           </article>
 
           <!-- 3. Último sueño -->
@@ -2063,12 +2353,317 @@
           lastSyncText.textContent = `Snapshot ${data.date || ""}`;
         }
 
+        renderRecovery(data);
+        renderFitnessAge(data.fitnessAge);
+        renderWellness(data.dailyWellness, data.sleep);
         renderHrv(data.hrv, data.hrvDaily || []);
         renderSteps(data.stepsToday, data.stepsDaily || []);
         renderSleep(data.sleep);
         renderWorkouts7d(data.workouts7d, data.range);
         renderActivities(data.recentActivities || []);
         renderSleepPage(data);
+      }
+
+      function computeClientRecovery(data) {
+        if (data?.recovery && data.recovery.score != null) {
+          return data.recovery;
+        }
+        const hrv = data?.hrv;
+        const sleep = data?.sleep;
+        const dw = data?.dailyWellness;
+        const acts = Array.isArray(data?.recentActivities) ? data.recentActivities : [];
+
+        let weightedSum = 0;
+        let totalWeight = 0;
+
+        if (hrv && (hrv.lastNightAvg != null || hrv.status)) {
+          const st = String(hrv.status || "").toUpperCase();
+          let hrvScore = 72;
+          if (st === "HIGH") hrvScore = 92;
+          else if (st === "BALANCED") hrvScore = 84;
+          else if (st === "UNBALANCED") hrvScore = 54;
+          else if (st === "LOW" || st === "POOR") hrvScore = 34;
+
+          if (hrv.lastNightAvg != null && hrv.weeklyAvg != null && hrv.weeklyAvg > 0) {
+            const ratio = hrv.lastNightAvg / hrv.weeklyAvg;
+            hrvScore += Math.max(-18, Math.min(12, (ratio - 1) * 85));
+          }
+          weightedSum += Math.max(15, Math.min(100, hrvScore)) * 0.38;
+          totalWeight += 0.38;
+        }
+
+        if (sleep && (sleep.score != null || (sleep.totalSeconds || 0) > 0)) {
+          const sScore =
+            sleep.score != null
+              ? sleep.score
+              : Math.min(100, Math.max(25, ((sleep.totalSeconds || 0) / (7.5 * 3600)) * 86));
+          weightedSum += Math.max(15, Math.min(100, sScore)) * 0.38;
+          totalWeight += 0.38;
+        }
+
+        if (dw?.bodyBattery != null) {
+          weightedSum += Math.max(5, Math.min(100, dw.bodyBattery)) * 0.14;
+          totalWeight += 0.14;
+        } else if (sleep?.avgSleepStress != null) {
+          const stScore = Math.max(20, Math.min(98, 105 - sleep.avgSleepStress * 1.5));
+          weightedSum += stScore * 0.14;
+          totalWeight += 0.14;
+        }
+
+        const refDate = data?.date || getLocalIsoDate();
+        const [ry, rm, rd] = refDate.split("-").map(Number);
+        const cutDt = new Date(Date.UTC(ry, rm - 1, rd - 1)).toISOString().slice(0, 10);
+        const recent48h = acts.filter((a) => a.date && a.date >= cutDt);
+        const recent48hMinutes = Math.round(
+          recent48h.reduce((acc, a) => acc + (a.durationSeconds || 0), 0) / 60
+        );
+        if (totalWeight > 0) {
+          const loadScore = Math.max(35, Math.min(96, 94 - recent48hMinutes * 0.28));
+          weightedSum += loadScore * 0.1;
+          totalWeight += 0.1;
+        }
+
+        if (totalWeight <= 0) return null;
+        const score = Math.max(0, Math.min(100, Math.round(weightedSum / totalWeight)));
+        let zone = "low";
+        let label = "Baja";
+        let recommendation =
+          "Recuperación baja: prioriza descanso activo, hidratación y dormir temprano hoy.";
+        if (score >= 75) {
+          zone = "optimal";
+          label = "Óptima";
+          recommendation =
+            "Cuerpo bien recuperado: buen día para entrenar fuerte, series o sesión exigente.";
+        } else if (score >= 55) {
+          zone = "good";
+          label = "Buena";
+          recommendation =
+            "Buena disponibilidad: ideal para entrenamiento moderado, rodaje o fuerza controlada.";
+        } else if (score >= 40) {
+          zone = "moderate";
+          label = "Moderada";
+          recommendation =
+            "Recuperación moderada: mantén intensidad suave (zona 2), movilidad o técnica.";
+        }
+
+        return {
+          score,
+          source: "calculated",
+          zone,
+          label,
+          recoveryTimeHours: null,
+          recent48hSessions: recent48h.length,
+          recent48hMinutes,
+          recommendation,
+        };
+      }
+
+      function renderRecovery(data) {
+        const rec = computeClientRecovery(data);
+        const card = document.getElementById("recoveryCard");
+        const dot = document.getElementById("recoveryDot");
+        const badge = document.getElementById("recoveryBadge");
+        const scoreEl = document.getElementById("recoveryScore");
+        const sourceEl = document.getElementById("recoverySourceLabel");
+        const timeEl = document.getElementById("recoveryTimeLabel");
+        const fillEl = document.getElementById("recoveryBarFill");
+        const thumbEl = document.getElementById("recoveryBarThumb");
+        const tipEl = document.getElementById("recoveryTip");
+
+        const hrvEl = document.getElementById("recFactorHrv");
+        const sleepEl = document.getElementById("recFactorSleep");
+        const bioLabelEl = document.getElementById("recFactorBioLabel");
+        const bioEl = document.getElementById("recFactorBio");
+        const loadEl = document.getElementById("recFactorLoad");
+
+        if (!rec) {
+          scoreEl.textContent = "—";
+          badge.textContent = "Sin datos";
+          badge.className = "badge badge-cyan";
+          fillEl.style.width = "0%";
+          thumbEl.style.left = "0%";
+          sourceEl.textContent = "Disponibilidad diaria";
+          timeEl.textContent = "Sincroniza para calcular";
+          hrvEl.textContent = "—";
+          sleepEl.textContent = "—";
+          bioEl.textContent = "—";
+          loadEl.textContent = "—";
+          tipEl.textContent = "Pulsa Sincronizar para calcular tu barra de recovery de hoy.";
+          return;
+        }
+
+        const palette = {
+          optimal: { color: "#34d399", glow: "rgba(52, 211, 153, 0.28)", badge: "badge-green" },
+          good: { color: "#38bdf8", glow: "rgba(56, 189, 248, 0.26)", badge: "badge-cyan" },
+          moderate: { color: "#fbbf24", glow: "rgba(251, 191, 36, 0.26)", badge: "badge-amber" },
+          low: { color: "#fb7185", glow: "rgba(251, 113, 133, 0.28)", badge: "badge-rose" },
+        }[rec.zone] || { color: "#38bdf8", glow: "rgba(56, 189, 248, 0.25)", badge: "badge-cyan" };
+
+        card.style.setProperty("--recovery-color", palette.color);
+        card.style.setProperty("--recovery-glow", palette.glow);
+        dot.style.background = palette.color;
+        scoreEl.style.color = palette.color;
+        scoreEl.textContent = String(rec.score);
+
+        badge.textContent = rec.label;
+        badge.className = `badge ${palette.badge}`;
+
+        sourceEl.textContent =
+          rec.source === "garmin" ? "Garmin Training Readiness" : "Índice Recovery (HRV + Sueño)";
+        timeEl.textContent =
+          rec.recoveryTimeHours != null
+            ? `Tiempo recuperación: ${rec.recoveryTimeHours}h`
+            : rec.score >= 75
+              ? "Listo para intensidad alta"
+              : rec.score >= 55
+                ? "Apto para entrenar hoy"
+                : "Prioriza recuperación";
+
+        const clamped = Math.max(0, Math.min(100, rec.score));
+        fillEl.style.width = `${clamped}%`;
+        thumbEl.style.left = `${clamped}%`;
+
+        // Factores detallados
+        const hrv = data?.hrv;
+        hrvEl.textContent =
+          hrv?.lastNightAvg != null
+            ? `${Math.round(hrv.lastNightAvg)} ms · ${translateHrvStatus(hrv.status).label}`
+            : "Sin datos";
+
+        const sleep = data?.sleep;
+        sleepEl.textContent = sleep?.totalSeconds
+          ? `${formatDurationHm(sleep.totalSeconds)}${sleep.score != null ? ` · S${Math.round(sleep.score)}` : ""}`
+          : "Sin datos";
+
+        const dw = data?.dailyWellness;
+        if (dw?.bodyBattery != null) {
+          bioLabelEl.textContent = "Body Battery";
+          bioEl.textContent = `${Math.round(dw.bodyBattery)} / 100`;
+        } else if (dw?.restingHeartRate != null || sleep?.restingHeartRate != null || sleep?.avgHeartRate != null) {
+          bioLabelEl.textContent = "FC nocturna";
+          const hrVal = dw?.restingHeartRate ?? sleep?.restingHeartRate ?? sleep?.avgHeartRate;
+          bioEl.textContent = `${Math.round(hrVal)} bpm`;
+        } else if (sleep?.avgSleepStress != null) {
+          bioLabelEl.textContent = "Estrés sueño";
+          bioEl.textContent = `${Math.round(sleep.avgSleepStress)} / 100`;
+        } else {
+          bioLabelEl.textContent = "Energía / FC";
+          bioEl.textContent = "—";
+        }
+
+        if (rec.recent48hSessions > 0) {
+          loadEl.textContent = `${rec.recent48hSessions} ses. · ${formatDurationHm(rec.recent48hMinutes * 60)}`;
+        } else {
+          loadEl.textContent = "Descansado (0 ses.)";
+        }
+
+        tipEl.textContent = rec.recommendation;
+      }
+
+      function formatAgeVal(v) {
+        if (v == null || !Number.isFinite(Number(v))) return "—";
+        const r = Math.round(Number(v) * 10) / 10;
+        return Number.isInteger(r) ? String(r) : r.toFixed(1);
+      }
+
+      function renderFitnessAge(fa) {
+        const valEl = document.getElementById("fitnessAgeValue");
+        const badgeEl = document.getElementById("fitnessAgeBadge");
+        const subEl = document.getElementById("fitnessAgeSub");
+        const realEl = document.getElementById("fitnessAgeReal");
+        const targetEl = document.getElementById("fitnessAgeTarget");
+        const vo2El = document.getElementById("fitnessAgeVo2");
+
+        if (!fa || fa.fitnessAge == null) {
+          valEl.textContent = "—";
+          badgeEl.textContent = "Garmin";
+          badgeEl.className = "badge badge-cyan tnum";
+          subEl.textContent = "Sincroniza para actualizar";
+          realEl.textContent = "—";
+          targetEl.textContent = "—";
+          vo2El.textContent = "—";
+          return;
+        }
+
+        valEl.textContent = formatAgeVal(fa.fitnessAge);
+        realEl.textContent = fa.chronologicalAge != null ? `${formatAgeVal(fa.chronologicalAge)} años` : "—";
+        targetEl.textContent = fa.achievableFitnessAge != null ? `${formatAgeVal(fa.achievableFitnessAge)} años` : "—";
+        vo2El.textContent = fa.vo2Max != null ? `${fa.vo2Max}` : "—";
+
+        if (fa.deltaYears != null) {
+          if (fa.deltaYears <= -0.5) {
+            badgeEl.textContent = `${formatAgeVal(fa.deltaYears)} años`;
+            badgeEl.className = "badge badge-green tnum";
+            subEl.textContent = "Menor que tu edad real";
+          } else if (fa.deltaYears >= 0.5) {
+            badgeEl.textContent = `+${formatAgeVal(fa.deltaYears)} años`;
+            badgeEl.className = "badge badge-amber tnum";
+            subEl.textContent = "Por encima de tu edad";
+          } else {
+            badgeEl.textContent = "En rango";
+            badgeEl.className = "badge badge-cyan tnum";
+            subEl.textContent = "Acorde a tu edad real";
+          }
+        } else {
+          badgeEl.textContent = "Hoy";
+          badgeEl.className = "badge badge-cyan tnum";
+          subEl.textContent = "Edad deportiva actual";
+        }
+      }
+
+      function renderWellness(dw, sleep) {
+        const titleEl = document.getElementById("wellnessCardTitle");
+        const badgeEl = document.getElementById("wellnessBadge");
+        const mainValEl = document.getElementById("wellnessMainVal");
+        const mainUnitEl = document.getElementById("wellnessMainUnit");
+        const subEl = document.getElementById("wellnessSub");
+        const barEl = document.getElementById("wellnessBarFill");
+        const respEl = document.getElementById("wellnessResp");
+        const extraLabelEl = document.getElementById("wellnessExtraLabel");
+        const extraValEl = document.getElementById("wellnessExtraVal");
+
+        const resp = dw?.avgRespiration ?? sleep?.avgRespiration;
+        respEl.textContent = resp != null ? `${Number(resp).toFixed(1)} rpm` : "—";
+
+        if (dw?.bodyBattery != null) {
+          const bb = Math.max(0, Math.min(100, Math.round(dw.bodyBattery)));
+          titleEl.textContent = "Body Battery";
+          mainValEl.textContent = String(bb);
+          mainUnitEl.textContent = "/ 100";
+          badgeEl.textContent = bb >= 70 ? "Alta" : bb >= 40 ? "Media" : "Baja";
+          badgeEl.className = `badge ${bb >= 70 ? "badge-green" : bb >= 40 ? "badge-cyan" : "badge-amber"} tnum`;
+          subEl.textContent =
+            dw.bodyBatteryHigh != null && dw.bodyBatteryLow != null
+              ? `Máx ${Math.round(dw.bodyBatteryHigh)} · Mín ${Math.round(dw.bodyBatteryLow)}`
+              : "Energía corporal actual";
+          barEl.style.width = `${bb}%`;
+          extraLabelEl.textContent = dw.stressAvg != null ? "Estrés diario" : "FC reposo";
+          extraValEl.textContent =
+            dw.stressAvg != null
+              ? `${Math.round(dw.stressAvg)}`
+              : dw.restingHeartRate != null
+                ? `${Math.round(dw.restingHeartRate)} bpm`
+                : "—";
+          return;
+        }
+
+        // Fallback elegante: FC nocturna / reposo + Estrés de sueño + Respiración
+        titleEl.textContent = "Biometría";
+        const hr = dw?.restingHeartRate ?? sleep?.restingHeartRate ?? sleep?.avgHeartRate;
+        mainValEl.textContent = hr != null ? String(Math.round(hr)) : "—";
+        mainUnitEl.textContent = "bpm";
+        badgeEl.textContent = hr != null ? (hr <= 55 ? "Atlética" : hr <= 68 ? "Normal" : "Alta") : "—";
+        badgeEl.className = `badge ${hr != null && hr <= 60 ? "badge-green" : "badge-indigo"} tnum`;
+        subEl.textContent = "Frecuencia cardíaca nocturna";
+        const hrPct = hr != null ? Math.max(15, Math.min(100, Math.round(((95 - hr) / 55) * 100))) : 0;
+        barEl.style.width = `${hrPct}%`;
+        extraLabelEl.textContent = sleep?.avgSpO2 != null ? "SpO₂ medio" : "Estrés sueño";
+        extraValEl.textContent =
+          sleep?.avgSpO2 != null
+            ? `${Math.round(sleep.avgSpO2)}%`
+            : sleep?.avgSleepStress != null
+              ? `${Math.round(sleep.avgSleepStress)} / 100`
+              : "—";
       }
 
       function renderHrv(hrv, hrvDaily) {
